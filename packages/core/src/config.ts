@@ -5,6 +5,7 @@ import { createProviderStore, type ProviderStore } from './eip6963.js'
 import { injected } from './injected.js'
 import { reconnect } from './actions/connection.js'
 import { type BaseStorage, type Storage, createStorage } from './storage.js'
+import type { CcipRequest } from './ccip.js'
 import type { Connection, Connector, ConnectorEvents, CreateConnectorFn, State } from './types.js'
 
 export interface CreateConfigParameters {
@@ -18,6 +19,8 @@ export interface CreateConfigParameters {
   multiInjectedProviderDiscovery?: boolean
   /** Skip auto-reconnect on creation (call `reconnect(config)` yourself, e.g. after hydration). */
   ssr?: boolean
+  /** EIP-3668 CCIP-Read for `call`/`readContract` (default on). `false` disables; `request` overrides the gateway fetch. */
+  ccipRead?: false | { request?: CcipRequest }
 }
 
 type Listener<T> = (selected: T, prev: T) => void
@@ -27,6 +30,7 @@ export interface Config {
   readonly connectors: readonly Connector[]
   readonly storage: Storage
   readonly providerStore?: ProviderStore
+  readonly ccipRead: false | { request?: CcipRequest }
   getState(): State
   setState(updater: State | ((s: State) => State)): void
   subscribe<T>(selector: (s: State) => T, listener: Listener<T>, opts?: { fireImmediately?: boolean; equalityFn?: (a: T, b: T) => boolean }): () => void
@@ -152,6 +156,7 @@ export function createConfig(params: CreateConfigParameters): Config {
 
   let providerStore: ProviderStore | undefined
   const config: Config = {
+    ccipRead: params.ccipRead ?? {},
     chains,
     get connectors() {
       return connectors

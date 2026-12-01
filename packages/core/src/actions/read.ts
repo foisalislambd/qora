@@ -2,6 +2,7 @@ import {
   type Abi, type Address, type Hex, decodeErrorResult, decodeFunctionResult, encodeFunctionData, formatUnits,
   hexToBigInt, hexToNumber, numberToHex, RpcError,
 } from '@qora/utils'
+import { offchainLookup, OFFCHAIN_LOOKUP_SELECTOR, revertData } from '../ccip.js'
 import type { Config } from '../config.js'
 import { QoraError } from '../errors.js'
 
@@ -17,14 +18,27 @@ export interface CallParameters {
   value?: bigint
   chainId?: number
   blockTag?: BlockTag
+  /** Per-call override of the config's CCIP-Read setting. */
+  ccipRead?: boolean
 }
 
+/** `eth_call`, with transparent EIP-3668 CCIP-Read (OffchainLookup) handling. */
 export async function call(config: Config, p: CallParameters): Promise<Hex> {
-  const tx: Record<string, string> = { to: p.to }
-  if (p.data) tx.data = p.data
-  if (p.from) tx.from = p.from
-  if (p.value) tx.value = numberToHex(p.value)
-  return rpc<Hex>(config, p.chainId, 'eth_call', [tx, p.blockTag ?? 'latest'])
+  const raw = (to: Address, data?: Hex) => {
+    const tx: Record<string, string> = { to }
+    if (data) tx.data = data
+    if (p.from) tx.from = p.from
+    if (p.value) tx.value = numberToHex(p.value)
+    return rpc<Hex>(config, p.chainId, 'eth_call', [tx, p.blockTag ?? 'latest'])
+  }
+  try {
+    return await raw(p.to, p.data)
+  } catch (e) {
+    const ccip = config.ccipRead
+    const rd = revertData(e)
+    if (ccip === false || p.ccipRead === false || rd?.slice(0, 10).toLowerCase() !== OFFCHAIN_LOOKUP_SELECTOR) throw e
+    return offchainLookup({ to: p.to, data: rd!, doCall: (to, data) => raw(to, data), request: ccip.request })
+  }
 }
 
 export interface ReadContractParameters {

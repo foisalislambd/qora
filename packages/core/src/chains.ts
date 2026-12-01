@@ -12,7 +12,7 @@ export interface Chain {
 export const defineChain = <const C extends Chain>(chain: C): C => chain
 
 const eth = { name: 'Ether', symbol: 'ETH', decimals: 18 } as const
-const ens = { ensRegistry: { address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e' } } as const
+const ens = { ensRegistry: { address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e' }, ensUniversalResolver: { address: '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe' } } as const
 const mc = { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } } as const
 const ex = (name: string, url: string) => ({ default: { name, url } })
 const rpc = (url: string) => ({ default: { http: [url] } })

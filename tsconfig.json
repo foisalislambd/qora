@@ -4,6 +4,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
+      "@qora/utils/ensip15": ["packages/utils/src/ensip15/index.ts"],
       "@qora/*": ["packages/*/src/index.ts"]
     }
   },

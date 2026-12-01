@@ -123,3 +123,43 @@ describe('injected + EIP-6963', () => {
     }
   })
 })
+
+describe('CCIP-Read (EIP-3668)', async () => {
+  const { createConfig, mainnet, call, custom } = await import('@qora/core')
+  const { encodeAbiParameters, toFunctionSelector, concat, RpcError } = await import('@qora/utils')
+  const SENDER = '0x1234567890123456789012345678901234567890'
+  const lookup = concat([
+    '0x556f1830',
+    encodeAbiParameters(
+      [{ type: 'address' }, { type: 'string[]' }, { type: 'bytes' }, { type: 'bytes4' }, { type: 'bytes' }],
+      [SENDER, ['https://gw.test/{sender}/{data}.json'], '0xdeadbeef', toFunctionSelector('cb(bytes,bytes)'), '0x0102'],
+    ),
+  ])
+  it('follows OffchainLookup through a gateway and calls back', async () => {
+    const seen: string[] = []
+    const config = createConfig({
+      chains: [mainnet], storage: null, multiInjectedProviderDiscovery: false,
+      transports: {
+        1: custom({
+          async request({ method, params }: any) {
+            if (method !== 'eth_call') throw new Error(method)
+            const data: string = params[0].data
+            seen.push(data.slice(0, 10))
+            if (data === '0xabcdef01') throw new RpcError(3, 'execution reverted', lookup)
+            return '0x' + 'ff'.repeat(32)
+          },
+        }),
+      },
+      ccipRead: { request: async ({ sender, urls, data }) => (expect([sender, urls[0], data]).toEqual([SENDER, 'https://gw.test/{sender}/{data}.json', '0xdeadbeef']), '0xcafe') },
+    })
+    expect(await call(config, { to: SENDER, data: '0xabcdef01' })).toBe('0x' + 'ff'.repeat(32))
+    expect(seen).toEqual(['0xabcdef01', toFunctionSelector('cb(bytes,bytes)')])
+  })
+  it('rejects lookups whose sender is not the callee', async () => {
+    const config = createConfig({
+      chains: [mainnet], storage: null, multiInjectedProviderDiscovery: false,
+      transports: { 1: custom({ async request() { throw new RpcError(3, 'reverted', lookup) } }) },
+    })
+    await expect(call(config, { to: '0x0000000000000000000000000000000000000001', data: '0x01' })).rejects.toThrow(/does not match/)
+  })
+})

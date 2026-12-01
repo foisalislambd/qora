@@ -12,6 +12,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./ensip15": {
+      "types": "./dist/ensip15/index.d.ts",
+      "import": "./dist/ensip15/index.js"
     }
   },
   "files": [
