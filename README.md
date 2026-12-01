@@ -107,26 +107,33 @@ Interfaces for email/social login, swaps (LI.FI adapter included) and fiat on-ra
 
 ## Install
 
-From **npm**:
+```bash
+npm install @qora/core @qora/connectors @qora/ui @qora/react
+```
+
+That is everything a React app needs: the core, the wallet connectors, the connect modal and the hooks. For **Vue** or **Svelte**, swap `@qora/react` for `@qora/vue` or `@qora/svelte`. For **plain JS**, leave it out.
+
+<details>
+<summary>pnpm, yarn or bun</summary>
 
 ```bash
-pnpm add @qora/core @qora/connectors @qora/ui   # core + wallets + modal
-pnpm add @qora/react                            # or @qora/vue / @qora/svelte
+pnpm add @qora/core @qora/connectors @qora/ui @qora/react
+yarn add @qora/core @qora/connectors @qora/ui @qora/react
+bun add @qora/core @qora/connectors @qora/ui @qora/react
 ```
 
-From **GitHub Packages** (same builds, published as `@foisalislambd/*`):
+</details>
 
-```ini
-# .npmrc. GitHub Packages needs a token with read:packages, even for public packages.
-@foisalislambd:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
+**Optional packages**
 
-```bash
-pnpm add @foisalislambd/core @foisalislambd/connectors @foisalislambd/ui
-```
-
-With GitHub Packages, import from `@foisalislambd/<name>` instead of `@qora/<name>`. The APIs are identical.
+| Package | For | Install (npm) |
+| --- | --- | --- |
+| `@qora/smart-account` | ERC-4337 smart accounts, EIP-7702 | `npm install @qora/smart-account` |
+| `@qora/solana` | Solana wallets (Wallet Standard) | `npm install @qora/solana` |
+| `@qora/walletconnect` | Using the WalletConnect client directly (dApp or wallet side) | `npm install @qora/walletconnect` |
+| `@qora/utils` | Standalone Ethereum utilities, ENSIP-15 | `npm install @qora/utils` |
+| `@qora/registry` | Wallet metadata and logos | `npm install @qora/registry` |
+| `@qora/relay` | Self-hosted relay server | `npm install @qora/relay` or `npx @qora/relay` |
 
 You need an ESM bundler (Vite, webpack 5, Next.js…) and, on Node, version 22 or later. Mobile wallets connect through WalletConnect, which needs a free project id from [dashboard.reown.com](https://dashboard.reown.com).
 
@@ -240,20 +247,20 @@ More: contract reads and writes, SIWE, ENS, EIP-5792 calls and smart accounts ar
 
 ## Packages
 
-| Package | What it does | Size¹ | npm | GitHub Packages | Source |
-| --- | --- | --- | --- | --- | --- |
-| `@qora/core` | Config store, events, storage + auto-reconnect, chains, injected/EIP-6963, every action, ENS with CCIP-Read, extension interfaces | 9.2 kB minimal · 31 kB all | [npm](https://www.npmjs.com/package/@qora/core) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/core) | [packages/core](packages/core) |
-| `@qora/utils` | Hex, keccak, EIP-55, units, ABI, EIP-712/191, recovery, SIWE, RLP, EIP-7702, local accounts, transports, ENSIP-15 | 22 kB · ensip15 18 kB | [npm](https://www.npmjs.com/package/@qora/utils) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/utils) | [packages/utils](packages/utils) |
-| `@qora/walletconnect` | From-scratch WalletConnect v2: crypto, relay client, Sign engine (dApp and wallet), one-click auth, Link Mode, Verify, EIP-1193 provider | 37.7 kB | [npm](https://www.npmjs.com/package/@qora/walletconnect) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/walletconnect) | [packages/walletconnect](packages/walletconnect) |
-| `@qora/connectors` | `walletConnect()`, `coinbaseWallet()` (extension + Smart Wallet), `safe()` | 38.8 kB with WC · 8 kB Coinbase | [npm](https://www.npmjs.com/package/@qora/connectors) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/connectors) | [packages/connectors](packages/connectors) |
-| `@qora/smart-account` | ERC-4337 (v0.6 to v0.9), bundler and paymaster clients, SimpleAccount, Simple7702Account, type-4 transactions | 23.9 kB | [npm](https://www.npmjs.com/package/@qora/smart-account) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/smart-account) | [packages/smart-account](packages/smart-account) |
-| `@qora/ui` | `<qora-modal>` / `<qora-button>`, QR encoder, themes, i18n, headless controller, wallet logos | 20.6 kB | [npm](https://www.npmjs.com/package/@qora/ui) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/ui) | [packages/ui](packages/ui) |
-| `@qora/react` | React hooks: `useAccount`, `useConnect`, `useBalance`, `useSignMessage`, `useWriteContract`, `useSendCalls`… | 1.5 kB minimal · 26 kB all | [npm](https://www.npmjs.com/package/@qora/react) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/react) | [packages/react](packages/react) |
-| `@qora/vue` | Vue composables and `QoraPlugin` | 9.5 kB | [npm](https://www.npmjs.com/package/@qora/vue) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/vue) | [packages/vue](packages/vue) |
-| `@qora/svelte` | Svelte stores (no runtime dependency on `svelte`) | 7.7 kB | [npm](https://www.npmjs.com/package/@qora/svelte) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/svelte) | [packages/svelte](packages/svelte) |
-| `@qora/solana` | Solana wallets via the Wallet Standard | 1.7 kB | [npm](https://www.npmjs.com/package/@qora/solana) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/solana) | [packages/solana](packages/solana) |
-| `@qora/registry` | Wallet metadata (rdns, deep links, logo ids) and a remote loader | 2.8 kB | [npm](https://www.npmjs.com/package/@qora/registry) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/registry) | [packages/registry](packages/registry) |
-| `@qora/relay` | Self-hostable WalletConnect relay: store-and-forward, Redis cluster, health and metrics, Docker | server | [npm](https://www.npmjs.com/package/@qora/relay) | [gh](https://github.com/foisalislambd/qora/pkgs/npm/relay) | [packages/relay](packages/relay) |
+| Package | What it does | Size¹ | npm | Source |
+| --- | --- | --- | --- | --- |
+| `@qora/core` | Config store, events, storage + auto-reconnect, chains, injected/EIP-6963, every action, ENS with CCIP-Read, extension interfaces | 9.2 kB minimal · 31 kB all | [npm](https://www.npmjs.com/package/@qora/core) | [packages/core](packages/core) |
+| `@qora/utils` | Hex, keccak, EIP-55, units, ABI, EIP-712/191, recovery, SIWE, RLP, EIP-7702, local accounts, transports, ENSIP-15 | 22 kB · ensip15 18 kB | [npm](https://www.npmjs.com/package/@qora/utils) | [packages/utils](packages/utils) |
+| `@qora/walletconnect` | From-scratch WalletConnect v2: crypto, relay client, Sign engine (dApp and wallet), one-click auth, Link Mode, Verify, EIP-1193 provider | 37.7 kB | [npm](https://www.npmjs.com/package/@qora/walletconnect) | [packages/walletconnect](packages/walletconnect) |
+| `@qora/connectors` | `walletConnect()`, `coinbaseWallet()` (extension + Smart Wallet), `safe()` | 38.8 kB with WC · 8 kB Coinbase | [npm](https://www.npmjs.com/package/@qora/connectors) | [packages/connectors](packages/connectors) |
+| `@qora/smart-account` | ERC-4337 (v0.6 to v0.9), bundler and paymaster clients, SimpleAccount, Simple7702Account, type-4 transactions | 23.9 kB | [npm](https://www.npmjs.com/package/@qora/smart-account) | [packages/smart-account](packages/smart-account) |
+| `@qora/ui` | `<qora-modal>` / `<qora-button>`, QR encoder, themes, i18n, headless controller, wallet logos | 20.6 kB | [npm](https://www.npmjs.com/package/@qora/ui) | [packages/ui](packages/ui) |
+| `@qora/react` | React hooks: `useAccount`, `useConnect`, `useBalance`, `useSignMessage`, `useWriteContract`, `useSendCalls`… | 1.5 kB minimal · 26 kB all | [npm](https://www.npmjs.com/package/@qora/react) | [packages/react](packages/react) |
+| `@qora/vue` | Vue composables and `QoraPlugin` | 9.5 kB | [npm](https://www.npmjs.com/package/@qora/vue) | [packages/vue](packages/vue) |
+| `@qora/svelte` | Svelte stores (no runtime dependency on `svelte`) | 7.7 kB | [npm](https://www.npmjs.com/package/@qora/svelte) | [packages/svelte](packages/svelte) |
+| `@qora/solana` | Solana wallets via the Wallet Standard | 1.7 kB | [npm](https://www.npmjs.com/package/@qora/solana) | [packages/solana](packages/solana) |
+| `@qora/registry` | Wallet metadata (rdns, deep links, logo ids) and a remote loader | 2.8 kB | [npm](https://www.npmjs.com/package/@qora/registry) | [packages/registry](packages/registry) |
+| `@qora/relay` | Self-hostable WalletConnect relay: store-and-forward, Redis cluster, health and metrics, Docker | server | [npm](https://www.npmjs.com/package/@qora/relay) | [packages/relay](packages/relay) |
 
 ¹ From `pnpm size`: minified + brotli, including dependencies. Adapters exclude their framework. Budgets are enforced in CI.
 
@@ -340,7 +347,7 @@ Every `@qora/*` package shares one version, set in [`VERSION.md`](VERSION.md).
 2. Write release notes below it (optional).
 3. Commit and push to `main`.
 
-GitHub Actions ([`release.yml`](.github/workflows/release.yml)) then builds and tests, publishes to **npm** with Trusted Publishing and provenance, publishes to **GitHub Packages**, and creates the `v0.2.0` tag and GitHub release. If the version is not higher than the last release, it does nothing. Details are in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+GitHub Actions ([`release.yml`](.github/workflows/release.yml)) then builds and tests, publishes to **npm** with Trusted Publishing and provenance, and creates the `v0.2.0` tag and GitHub release. If the version is not higher than the last release, it does nothing. Details are in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
 ## Roadmap
 
@@ -357,7 +364,6 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code
 ## Links
 
 - npm: [npmjs.com/org/qora](https://www.npmjs.com/org/qora)
-- GitHub Packages: [github.com/foisalislambd?tab=packages&repo_name=qora](https://github.com/foisalislambd?tab=packages&repo_name=qora)
 - Releases: [github.com/foisalislambd/qora/releases](https://github.com/foisalislambd/qora/releases)
 - Changelog: [CHANGELOG.md](CHANGELOG.md) · Citation: [CITATION.cff](CITATION.cff) · Authors: [AUTHORS.md](AUTHORS.md)
 - Specs: [WalletConnect](https://specs.walletconnect.com) · [EIP-6963](https://eips.ethereum.org/EIPS/eip-6963) · [EIP-3668](https://eips.ethereum.org/EIPS/eip-3668) · [ENSIP-15](https://docs.ens.domains/ensip/15) · [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337) · [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702)

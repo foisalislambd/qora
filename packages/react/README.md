@@ -17,12 +17,21 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/react
-
-# GitHub Packages (same build as @foisalislambd/react; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/react
+npm install @qora/core @qora/react
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/core @qora/react
+yarn add @qora/core @qora/react
+bun add @qora/core @qora/react
+```
+
+</details>
+
+`react` (18 or later) is a peer dependency.
 
 ## Usage
 
@@ -37,7 +46,7 @@ Hooks: `useConfig`, `useAccount`, `useChainId`, `useConnectors`, `useConnect`, `
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/react) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/react) · [source](https://github.com/foisalislambd/qora/tree/main/packages/react)
+- [npm](https://www.npmjs.com/package/@qora/react) · [source](https://github.com/foisalislambd/qora/tree/main/packages/react)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License

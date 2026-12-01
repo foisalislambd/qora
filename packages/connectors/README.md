@@ -17,12 +17,21 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/connectors
-
-# GitHub Packages (same build as @foisalislambd/connectors; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/connectors
+npm install @qora/core @qora/connectors
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/core @qora/connectors
+yarn add @qora/core @qora/connectors
+bun add @qora/core @qora/connectors
+```
+
+</details>
+
+Add `@qora/ui` for the connect modal.
 
 ## Usage
 
@@ -57,7 +66,7 @@ The popup has to be opened from a user gesture (a click). Like every popup flow,
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/connectors) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/connectors) · [source](https://github.com/foisalislambd/qora/tree/main/packages/connectors)
+- [npm](https://www.npmjs.com/package/@qora/connectors) · [source](https://github.com/foisalislambd/qora/tree/main/packages/connectors)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License

@@ -17,12 +17,19 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/registry
-
-# GitHub Packages (same build as @foisalislambd/registry; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/registry
+npm install @qora/registry
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/registry
+yarn add @qora/registry
+bun add @qora/registry
+```
+
+</details>
 
 ## Usage
 
@@ -42,7 +49,7 @@ Every entry has an `imageId` (and `explorerId`) taken from the public WalletConn
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/registry) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/registry) · [source](https://github.com/foisalislambd/qora/tree/main/packages/registry)
+- [npm](https://www.npmjs.com/package/@qora/registry) · [source](https://github.com/foisalislambd/qora/tree/main/packages/registry)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License

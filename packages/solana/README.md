@@ -17,12 +17,19 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/solana
-
-# GitHub Packages (same build as @foisalislambd/solana; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/solana
+npm install @qora/solana
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/solana
+yarn add @qora/solana
+bun add @qora/solana
+```
+
+</details>
 
 ## Usage
 
@@ -39,7 +46,7 @@ const lamports = await sol.getBalance()
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/solana) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/solana) · [source](https://github.com/foisalislambd/qora/tree/main/packages/solana)
+- [npm](https://www.npmjs.com/package/@qora/solana) · [source](https://github.com/foisalislambd/qora/tree/main/packages/solana)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License

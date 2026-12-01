@@ -17,12 +17,19 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/walletconnect
-
-# GitHub Packages (same build as @foisalislambd/walletconnect; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/walletconnect
+npm install @qora/walletconnect
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/walletconnect
+yarn add @qora/walletconnect
+bun add @qora/walletconnect
+```
+
+</details>
 
 ## Usage
 
@@ -85,7 +92,7 @@ Tested against the real Reown relay with `REOWN_PROJECT_ID=… pnpm test:live`. 
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/walletconnect) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/walletconnect) · [source](https://github.com/foisalislambd/qora/tree/main/packages/walletconnect)
+- [npm](https://www.npmjs.com/package/@qora/walletconnect) · [source](https://github.com/foisalislambd/qora/tree/main/packages/walletconnect)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License

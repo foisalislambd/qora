@@ -17,12 +17,19 @@ Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet co
 ## Install
 
 ```bash
-# npm
-pnpm add @qora/core
-
-# GitHub Packages (same build as @foisalislambd/core; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
-pnpm add @foisalislambd/core
+npm install @qora/core
 ```
+
+<details>
+<summary>pnpm, yarn or bun</summary>
+
+```bash
+pnpm add @qora/core
+yarn add @qora/core
+bun add @qora/core
+```
+
+</details>
 
 ## Usage
 
@@ -92,7 +99,7 @@ Everything thrown extends `QoraError` (`shortMessage`, `details`, `code`, `cause
 ## Links
 
 - [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
-- [npm](https://www.npmjs.com/package/@qora/core) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/core) · [source](https://github.com/foisalislambd/qora/tree/main/packages/core)
+- [npm](https://www.npmjs.com/package/@qora/core) · [source](https://github.com/foisalislambd/qora/tree/main/packages/core)
 - [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
 
 ## License
