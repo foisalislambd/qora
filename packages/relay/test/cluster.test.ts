@@ -46,7 +46,8 @@ describe.skipIf(!redisUrl && !hasRedisBin)('relay cluster (2 nodes, shared Redis
     const dapp = await SignClient.init({ relayUrl: urls[0], metadata: meta('dapp'), storage: memoryKV() })
     const wallet = await SignClient.init({ relayUrl: urls[1], metadata: meta('wallet'), storage: memoryKV() })
     wallet.on('session_proposal', ({ id }) =>
-      wallet.approve({ id, namespaces: { eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${ACCOUNT}`], methods: ['personal_sign'], events: [] } } }))
+      wallet.approve({ id, namespaces: { eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${ACCOUNT}`], methods: ['personal_sign'], events: [] } } }),
+    )
     wallet.on('session_request', ({ id, topic }) => wallet.respond({ topic, response: { id, result: '0xok' } }))
     const { uri, approval } = await dapp.connect({ optionalNamespaces: { eip155: { chains: ['eip155:1'], methods: ['personal_sign'], events: [] } } })
     await wallet.pair({ uri: uri! })

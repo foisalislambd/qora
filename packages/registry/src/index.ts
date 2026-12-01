@@ -64,8 +64,7 @@ export function mergeWallets(base: readonly WalletEntry[], extra: readonly Walle
 export const findWallet = (idOrRdns: string, list: readonly WalletEntry[] = wallets): WalletEntry | undefined =>
   list.find((w) => w.id === idOrRdns || w.rdns === idOrRdns)
 
-export const walletsForChain = (namespace: string, list: readonly WalletEntry[] = wallets) =>
-  list.filter((w) => !w.chains || w.chains.includes(namespace))
+export const walletsForChain = (namespace: string, list: readonly WalletEntry[] = wallets) => list.filter((w) => !w.chains || w.chains.includes(namespace))
 
 export const EXPLORER_API = 'https://explorer-api.walletconnect.com'
 
@@ -74,7 +73,10 @@ export const EXPLORER_API = 'https://explorer-api.walletconnect.com'
  * and are hot-linked rather than redistributed with this package. Needs a WalletConnect/Reown projectId.
  * Explicit `icon` (data URI / https) on an entry takes precedence.
  */
-export function walletImageUrl(w: Pick<WalletEntry, 'icon' | 'imageId'>, opts: { projectId?: string; size?: 'sm' | 'md' | 'lg'; explorerUrl?: string } = {}): string | undefined {
+export function walletImageUrl(
+  w: Pick<WalletEntry, 'icon' | 'imageId'>,
+  opts: { projectId?: string; size?: 'sm' | 'md' | 'lg'; explorerUrl?: string } = {},
+): string | undefined {
   if (w.icon) return w.icon
   if (!w.imageId || !opts.projectId) return undefined
   return `${opts.explorerUrl ?? EXPLORER_API}/v3/logo/${opts.size ?? 'md'}/${encodeURIComponent(w.imageId)}?projectId=${encodeURIComponent(opts.projectId)}`

@@ -50,14 +50,21 @@ export async function prepareUserOperation(p: PrepareUserOperationParams): Promi
     typeof p.gasPrice === 'function' ? p.gasPrice() : p.gasPrice ? Promise.resolve(p.gasPrice) : estimateFees(account),
   ])
   const op: UserOperation = {
-    sender: account.address, nonce, callData: account.encodeCalls(p.calls),
-    callGasLimit: 0n, verificationGasLimit: 0n, preVerificationGas: 0n, ...fees, signature: account.getStubSignature(),
+    sender: account.address,
+    nonce,
+    callData: account.encodeCalls(p.calls),
+    callGasLimit: 0n,
+    verificationGasLimit: 0n,
+    preVerificationGas: 0n,
+    ...fees,
+    signature: account.getStubSignature(),
   }
   if (!deployed) Object.assign(op, await account.getFactoryArgs())
   if (account.delegate && !deployed) {
     if (p.authorization) op.authorization = p.authorization
     else {
-      if (!account.owner.signAuthorization) throw new QoraError('EIP-7702 account is not delegated yet and the owner cannot sign authorizations; pass `authorization`')
+      if (!account.owner.signAuthorization)
+        throw new QoraError('EIP-7702 account is not delegated yet and the owner cannot sign authorizations; pass `authorization`')
       const txNonce = await account.client.request<Hex>({ method: 'eth_getTransactionCount', params: [account.address, 'pending'] })
       op.authorization = await account.owner.signAuthorization({ chainId, address: account.delegate, nonce: hexToBigInt(txNonce) })
     }
@@ -91,7 +98,9 @@ function applyPaymaster(op: UserOperation, r: Awaited<ReturnType<PaymasterClient
 }
 
 /** prepare → sign → eth_sendUserOperation. Returns the userOpHash. */
-export async function sendUserOperation(p: PrepareUserOperationParams): Promise<{ hash: Hex; userOperation: UserOperation; wait: (o?: { timeout?: number; pollingInterval?: number }) => Promise<UserOperationReceipt> }> {
+export async function sendUserOperation(
+  p: PrepareUserOperationParams,
+): Promise<{ hash: Hex; userOperation: UserOperation; wait: (o?: { timeout?: number; pollingInterval?: number }) => Promise<UserOperationReceipt> }> {
   const chainId = p.chainId ?? hexToNumber(await p.account.client.request<Hex>({ method: 'eth_chainId', params: [] }))
   const op = await prepareUserOperation({ ...p, chainId })
   op.signature = await p.account.signUserOperation(op, chainId)

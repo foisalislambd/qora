@@ -39,8 +39,7 @@ export interface ControllerOptions {
   walletImages?: false | { projectId?: string; size?: 'sm' | 'md' | 'lg' }
 }
 
-export const isMobile = (): boolean =>
-  typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|Mobile/i.test(navigator.userAgent)
+export const isMobile = (): boolean => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|Mobile/i.test(navigator.userAgent)
 
 /**
  * Headless connect controller: all modal logic (wallet list, ordering, QR/deep-link
@@ -80,7 +79,17 @@ export function createController(config: Config, opts: ControllerOptions = {}) {
       // Hide connectors that can't work here (extension missing, Safe outside its iframe…).
       if (c.ready === false || (c.type === 'injected' && !installed)) continue
       if (entry) seen.add(entry.id)
-      out.push({ id: c.id, name: c.name, icon: c.icon ?? img(entry), color: entry?.color, installed: !!installed, recent: c.id === recentId, connector: c, entry, kind: c.type === 'injected' ? 'injected' : 'connector' })
+      out.push({
+        id: c.id,
+        name: c.name,
+        icon: c.icon ?? img(entry),
+        color: entry?.color,
+        installed: !!installed,
+        recent: c.id === recentId,
+        connector: c,
+        entry,
+        kind: c.type === 'injected' ? 'injected' : 'connector',
+      })
     }
     const wc = wcConnector()
     if (wc) {
@@ -88,7 +97,16 @@ export function createController(config: Config, opts: ControllerOptions = {}) {
         if (seen.has(w.id) || (!w.mobile?.native && !w.mobile?.universal)) continue
         out.push({ id: w.id, name: w.name, icon: img(w), color: w.color, installed: false, recent: false, connector: wc, entry: w, kind: 'walletConnect' })
       }
-      out.push({ id: 'walletConnect', name: 'WalletConnect', icon: wc.icon, color: '#3396ff', installed: false, recent: recentId === 'walletConnect', connector: wc, kind: 'walletConnect' })
+      out.push({
+        id: 'walletConnect',
+        name: 'WalletConnect',
+        icon: wc.icon,
+        color: '#3396ff',
+        installed: false,
+        recent: recentId === 'walletConnect',
+        connector: wc,
+        kind: 'walletConnect',
+      })
     }
     const featured = opts.featuredWalletIds ?? []
     const rank = (w: WalletOption) => (w.recent ? 0 : w.installed ? 1 : featured.includes(w.id) ? 2 : 3)

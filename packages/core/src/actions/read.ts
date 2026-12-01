@@ -1,6 +1,15 @@
 import {
-  type Abi, type Address, type Hex, decodeErrorResult, decodeFunctionResult, encodeFunctionData, formatUnits,
-  hexToBigInt, hexToNumber, numberToHex, RpcError,
+  type Abi,
+  type Address,
+  type Hex,
+  decodeErrorResult,
+  decodeFunctionResult,
+  encodeFunctionData,
+  formatUnits,
+  hexToBigInt,
+  hexToNumber,
+  numberToHex,
+  RpcError,
 } from '@qora/utils'
 import { offchainLookup, OFFCHAIN_LOOKUP_SELECTOR, revertData } from '../ccip.js'
 import type { Config } from '../config.js'
@@ -85,9 +94,30 @@ export async function readContract(config: Config, p: ReadContractParameters): P
 
 const MULTICALL3_ABI: Abi = [
   {
-    type: 'function', name: 'aggregate3', stateMutability: 'payable',
-    inputs: [{ name: 'calls', type: 'tuple[]', components: [{ name: 'target', type: 'address' }, { name: 'allowFailure', type: 'bool' }, { name: 'callData', type: 'bytes' }] }],
-    outputs: [{ name: 'returnData', type: 'tuple[]', components: [{ name: 'success', type: 'bool' }, { name: 'returnData', type: 'bytes' }] }],
+    type: 'function',
+    name: 'aggregate3',
+    stateMutability: 'payable',
+    inputs: [
+      {
+        name: 'calls',
+        type: 'tuple[]',
+        components: [
+          { name: 'target', type: 'address' },
+          { name: 'allowFailure', type: 'bool' },
+          { name: 'callData', type: 'bytes' },
+        ],
+      },
+    ],
+    outputs: [
+      {
+        name: 'returnData',
+        type: 'tuple[]',
+        components: [
+          { name: 'success', type: 'bool' },
+          { name: 'returnData', type: 'bytes' },
+        ],
+      },
+    ],
   },
 ]
 
@@ -101,13 +131,23 @@ export async function multicall(
   const mc = chain?.contracts?.multicall3?.address
   const allowFailure = p.allowFailure ?? true
   if (!mc) {
-    return Promise.all(p.contracts.map((c) => readContract(config, { ...c, chainId }).then(
-      (result) => ({ status: 'success' as const, result }),
-      (error) => { if (!allowFailure) throw error; return { status: 'failure' as const, error } },
-    )))
+    return Promise.all(
+      p.contracts.map((c) =>
+        readContract(config, { ...c, chainId }).then(
+          (result) => ({ status: 'success' as const, result }),
+          (error) => {
+            if (!allowFailure) throw error
+            return { status: 'failure' as const, error }
+          },
+        ),
+      ),
+    )
   }
   const calls = p.contracts.map((c) => ({ target: c.address, allowFailure, callData: encodeFunctionData(c) }))
-  const res = (await readContract(config, { address: mc, abi: MULTICALL3_ABI, functionName: 'aggregate3', args: [calls], chainId })) as { success: boolean; returnData: Hex }[]
+  const res = (await readContract(config, { address: mc, abi: MULTICALL3_ABI, functionName: 'aggregate3', args: [calls], chainId })) as {
+    success: boolean
+    returnData: Hex
+  }[]
   return res.map((r, i) => {
     const c = p.contracts[i]!
     if (!r.success) return { status: 'failure' as const, error: new ContractFunctionRevertedError(c.functionName, revertReason({ data: r.returnData }, c.abi)) }
@@ -133,14 +173,17 @@ export interface GetBalanceReturnType {
 }
 
 /** Native or ERC-20 balance. */
-export async function getBalance(config: Config, p: { address: Address; chainId?: number; token?: Address; blockTag?: BlockTag }): Promise<GetBalanceReturnType> {
+export async function getBalance(
+  config: Config,
+  p: { address: Address; chainId?: number; token?: Address; blockTag?: BlockTag },
+): Promise<GetBalanceReturnType> {
   const chainId = p.chainId ?? config.getState().chainId
   if (p.token) {
-    const [value, decimals, symbol] = await Promise.all([
+    const [value, decimals, symbol] = (await Promise.all([
       readContract(config, { address: p.token, abi: ERC20_ABI, functionName: 'balanceOf', args: [p.address], chainId }),
       readContract(config, { address: p.token, abi: ERC20_ABI, functionName: 'decimals', chainId }),
       readContract(config, { address: p.token, abi: ERC20_ABI, functionName: 'symbol', chainId }),
-    ]) as [bigint, bigint, string]
+    ])) as [bigint, bigint, string]
     return { value, decimals: Number(decimals), symbol, formatted: formatUnits(value, Number(decimals)) }
   }
   const chain = config.chains.find((c) => c.id === chainId)
@@ -150,17 +193,14 @@ export async function getBalance(config: Config, p: { address: Address; chainId?
   return { value, decimals, symbol: chain?.nativeCurrency.symbol ?? 'ETH', formatted: formatUnits(value, decimals) }
 }
 
-export const getBlockNumber = async (config: Config, p: { chainId?: number } = {}) =>
-  hexToBigInt(await rpc<Hex>(config, p.chainId, 'eth_blockNumber'))
+export const getBlockNumber = async (config: Config, p: { chainId?: number } = {}) => hexToBigInt(await rpc<Hex>(config, p.chainId, 'eth_blockNumber'))
 
-export const getGasPrice = async (config: Config, p: { chainId?: number } = {}) =>
-  hexToBigInt(await rpc<Hex>(config, p.chainId, 'eth_gasPrice'))
+export const getGasPrice = async (config: Config, p: { chainId?: number } = {}) => hexToBigInt(await rpc<Hex>(config, p.chainId, 'eth_gasPrice'))
 
 export const getTransactionCount = async (config: Config, p: { address: Address; chainId?: number; blockTag?: BlockTag }) =>
   hexToNumber(await rpc<Hex>(config, p.chainId, 'eth_getTransactionCount', [p.address, p.blockTag ?? 'pending']))
 
-export const getCode = (config: Config, p: { address: Address; chainId?: number }) =>
-  rpc<Hex>(config, p.chainId, 'eth_getCode', [p.address, 'latest'])
+export const getCode = (config: Config, p: { address: Address; chainId?: number }) => rpc<Hex>(config, p.chainId, 'eth_getCode', [p.address, 'latest'])
 
 export async function estimateGas(config: Config, p: CallParameters & { account?: Address }): Promise<bigint> {
   const tx: Record<string, string> = { to: p.to }

@@ -43,9 +43,7 @@ function deps(primary: string, types: TypedDataTypes, found = new Set<string>())
 
 export function encodeType(primaryType: string, types: TypedDataTypes): string {
   const [primary, ...rest] = [...deps(primaryType, types)]
-  return [primary!, ...rest.sort()]
-    .map((t) => `${t}(${types[t]!.map((f) => `${f.type} ${f.name}`).join(',')})`)
-    .join('')
+  return [primary!, ...rest.sort()].map((t) => `${t}(${types[t]!.map((f) => `${f.type} ${f.name}`).join(',')})`).join('')
 }
 
 export const hashType = (primaryType: string, types: TypedDataTypes): Hex => id(encodeType(primaryType, types))
@@ -57,7 +55,15 @@ function encodeField(type: string, value: unknown, types: TypedDataTypes): [stri
   const arr = /^(.*)\[(\d*)\]$/.exec(type)
   if (arr) {
     const items = (value as unknown[]).map((v) => encodeField(arr[1]!, v, types))
-    return ['bytes32', keccak256(encodeAbiParameters(items.map(([t]) => ({ type: t })), items.map(([, v]) => v)))]
+    return [
+      'bytes32',
+      keccak256(
+        encodeAbiParameters(
+          items.map(([t]) => ({ type: t })),
+          items.map(([, v]) => v),
+        ),
+      ),
+    ]
   }
   return [type, value]
 }
@@ -65,14 +71,10 @@ function encodeField(type: string, value: unknown, types: TypedDataTypes): [stri
 export function encodeData(primaryType: string, data: Record<string, unknown>, types: TypedDataTypes): Hex {
   const fields = types[primaryType]!
   const enc = fields.map((f) => encodeField(f.type, data[f.name], types))
-  return encodeAbiParameters(
-    [{ type: 'bytes32' }, ...enc.map(([t]) => ({ type: t }))],
-    [hashType(primaryType, types), ...enc.map(([, v]) => v)],
-  )
+  return encodeAbiParameters([{ type: 'bytes32' }, ...enc.map(([t]) => ({ type: t }))], [hashType(primaryType, types), ...enc.map(([, v]) => v)])
 }
 
-export const hashStruct = (primaryType: string, data: Record<string, unknown>, types: TypedDataTypes): Hex =>
-  keccak256(encodeData(primaryType, data, types))
+export const hashStruct = (primaryType: string, data: Record<string, unknown>, types: TypedDataTypes): Hex => keccak256(encodeData(primaryType, data, types))
 
 export function hashDomain(domain: TypedDataDomain): Hex {
   return hashStruct('EIP712Domain', domain as Record<string, unknown>, { EIP712Domain: getDomainTypes(domain) })

@@ -28,8 +28,7 @@ export function cookieStorage(opts: { maxAge?: number; path?: string } = {}): Ba
       return m ? decodeURIComponent(m.slice(k.length + 1)) : null
     },
     setItem(k, v) {
-      if (typeof document !== 'undefined')
-        document.cookie = `${k}=${encodeURIComponent(v)};path=${path};max-age=${maxAge};samesite=lax`
+      if (typeof document !== 'undefined') document.cookie = `${k}=${encodeURIComponent(v)};path=${path};max-age=${maxAge};samesite=lax`
     },
     removeItem(k) {
       if (typeof document !== 'undefined') document.cookie = `${k}=;path=${path};max-age=-1`
@@ -45,8 +44,7 @@ export const deserialize = <T>(s: string): T => JSON.parse(s, reviver)
 /** Namespaced, JSON (bigint/Map-aware) storage wrapper. Defaults to localStorage in browsers. */
 export function createStorage(opts: { storage?: BaseStorage; key?: string } = {}): Storage {
   const key = opts.key ?? 'qora'
-  const base =
-    opts.storage ?? (typeof window !== 'undefined' && window.localStorage ? window.localStorage : memoryStorage())
+  const base = opts.storage ?? (typeof window !== 'undefined' && window.localStorage ? window.localStorage : memoryStorage())
   return {
     key,
     async getItem(k, fallback) {

@@ -39,10 +39,24 @@ export type ProposalNamespaces = Record<string, ProposalNamespace>
 export type SessionNamespaces = Record<string, SessionNamespace>
 
 export const EIP155_METHODS = [
-  'eth_sendTransaction', 'personal_sign', 'eth_signTypedData_v4', 'eth_signTypedData', 'eth_sign', 'eth_signTransaction',
-  'wallet_switchEthereumChain', 'wallet_addEthereumChain', 'wallet_getCapabilities', 'wallet_sendCalls',
-  'wallet_getCallsStatus', 'wallet_showCallsStatus', 'wallet_watchAsset', 'wallet_getPermissions', 'wallet_requestPermissions',
-  'eth_accounts', 'eth_requestAccounts', 'eth_chainId',
+  'eth_sendTransaction',
+  'personal_sign',
+  'eth_signTypedData_v4',
+  'eth_signTypedData',
+  'eth_sign',
+  'eth_signTransaction',
+  'wallet_switchEthereumChain',
+  'wallet_addEthereumChain',
+  'wallet_getCapabilities',
+  'wallet_sendCalls',
+  'wallet_getCallsStatus',
+  'wallet_showCallsStatus',
+  'wallet_watchAsset',
+  'wallet_getPermissions',
+  'wallet_requestPermissions',
+  'eth_accounts',
+  'eth_requestAccounts',
+  'eth_chainId',
 ]
 export const EIP155_EVENTS = ['chainChanged', 'accountsChanged']
 
@@ -52,7 +66,13 @@ export function eip155Namespaces(chainIds: readonly number[], methods = EIP155_M
 }
 
 export function getNamespaceChains(ns: SessionNamespace | ProposalNamespace, key: string): string[] {
-  const fromAccounts = 'accounts' in ns ? ns.accounts.map((a) => { const p = parseAccountId(a); return `${p.namespace}:${p.reference}` }) : []
+  const fromAccounts =
+    'accounts' in ns
+      ? ns.accounts.map((a) => {
+          const p = parseAccountId(a)
+          return `${p.namespace}:${p.reference}`
+        })
+      : []
   const explicit = ns.chains ?? (key.includes(':') ? [key] : [])
   return [...new Set([...explicit, ...fromAccounts])]
 }
@@ -84,7 +104,11 @@ export function mergeNamespaces(a: ProposalNamespaces = {}, b: ProposalNamespace
   for (const [k, v] of Object.entries(b)) {
     const cur = out[k]
     out[k] = cur
-      ? { chains: [...new Set([...(cur.chains ?? []), ...(v.chains ?? [])])], methods: [...new Set([...cur.methods, ...v.methods])], events: [...new Set([...cur.events, ...v.events])] }
+      ? {
+          chains: [...new Set([...(cur.chains ?? []), ...(v.chains ?? [])])],
+          methods: [...new Set([...cur.methods, ...v.methods])],
+          events: [...new Set([...cur.events, ...v.events])],
+        }
       : structuredClone(v)
   }
   return out

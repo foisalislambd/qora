@@ -1,4 +1,15 @@
-import { type Abi, type Address, type Hex, decodeFunctionResult, encodeFunctionData, getAddress, isAddressEqual, namehash, packetToBytes, zeroAddress } from '@qora/utils'
+import {
+  type Abi,
+  type Address,
+  type Hex,
+  decodeFunctionResult,
+  encodeFunctionData,
+  getAddress,
+  isAddressEqual,
+  namehash,
+  packetToBytes,
+  zeroAddress,
+} from '@qora/utils'
 import { LOCAL_BATCH_GATEWAY } from '../ccip.js'
 import type { Config } from '../config.js'
 import { ContractFunctionRevertedError, readContract } from './read.js'
@@ -28,8 +39,20 @@ const UR_ERRORS: Abi = [
 ]
 const UR_ABI: Abi = [
   ...UR_ERRORS,
-  { type: 'function', name: 'resolveWithGateways', stateMutability: 'view', inputs: [{ type: 'bytes' }, { type: 'bytes' }, { type: 'string[]' }], outputs: [{ type: 'bytes' }, { type: 'address' }] },
-  { type: 'function', name: 'reverseWithGateways', stateMutability: 'view', inputs: [{ type: 'bytes' }, { type: 'uint256' }, { type: 'string[]' }], outputs: [{ type: 'string' }, { type: 'address' }, { type: 'address' }] },
+  {
+    type: 'function',
+    name: 'resolveWithGateways',
+    stateMutability: 'view',
+    inputs: [{ type: 'bytes' }, { type: 'bytes' }, { type: 'string[]' }],
+    outputs: [{ type: 'bytes' }, { type: 'address' }],
+  },
+  {
+    type: 'function',
+    name: 'reverseWithGateways',
+    stateMutability: 'view',
+    inputs: [{ type: 'bytes' }, { type: 'uint256' }, { type: 'string[]' }],
+    outputs: [{ type: 'string' }, { type: 'address' }, { type: 'address' }],
+  },
 ]
 const REGISTRY_ABI: Abi = [{ type: 'function', name: 'resolver', stateMutability: 'view', inputs: [{ type: 'bytes32' }], outputs: [{ type: 'address' }] }]
 
@@ -58,8 +81,13 @@ function ensChain(config: Config, chainId?: number) {
 }
 
 function isNullUrError(e: unknown): boolean {
-  if (!(e instanceof ContractFunctionRevertedError)) return /CCIP-Read|OffchainLookup|ResolverNotFound|ResolverError|ResolverNotContract|UnsupportedResolverProfile|ReverseAddressMismatch/.test(String((e as Error)?.message))
-  return !e.reason || /ResolverNotFound|ResolverNotContract|ResolverError|UnsupportedResolverProfile|ReverseAddressMismatch|HttpError|EmptyAddress/.test(e.reason)
+  if (!(e instanceof ContractFunctionRevertedError))
+    return /CCIP-Read|OffchainLookup|ResolverNotFound|ResolverError|ResolverNotContract|UnsupportedResolverProfile|ReverseAddressMismatch/.test(
+      String((e as Error)?.message),
+    )
+  return (
+    !e.reason || /ResolverNotFound|ResolverNotContract|ResolverError|UnsupportedResolverProfile|ReverseAddressMismatch|HttpError|EmptyAddress/.test(e.reason)
+  )
 }
 
 /** Generic resolver call through the Universal Resolver; returns decoded result or null. */
@@ -69,7 +97,13 @@ async function urResolve(config: Config, name: string, fn: string, args: readonl
   const data = encodeFunctionData({ abi: RESOLVER_ABI, functionName: fn, args: [node, ...args] })
   try {
     if (ur) {
-      const [res] = (await readContract(config, { address: ur, abi: UR_ABI, functionName: 'resolveWithGateways', args: [packetToBytes(name), data, o.gatewayUrls ?? [LOCAL_BATCH_GATEWAY]], chainId: id })) as [Hex, Address]
+      const [res] = (await readContract(config, {
+        address: ur,
+        abi: UR_ABI,
+        functionName: 'resolveWithGateways',
+        args: [packetToBytes(name), data, o.gatewayUrls ?? [LOCAL_BATCH_GATEWAY]],
+        chainId: id,
+      })) as [Hex, Address]
       if (res === '0x') return null
       return decodeFunctionResult({ abi: RESOLVER_ABI, functionName: fn, data: res, args: [node, ...args] })
     }
@@ -99,8 +133,11 @@ export async function getEnsName(config: Config, p: { address: Address; coinType
   try {
     if (ur) {
       const [name] = (await readContract(config, {
-        address: ur, abi: UR_ABI, functionName: 'reverseWithGateways',
-        args: [p.address, p.coinType ?? 60n, p.gatewayUrls ?? [LOCAL_BATCH_GATEWAY]], chainId: id,
+        address: ur,
+        abi: UR_ABI,
+        functionName: 'reverseWithGateways',
+        args: [p.address, p.coinType ?? 60n, p.gatewayUrls ?? [LOCAL_BATCH_GATEWAY]],
+        chainId: id,
       })) as [string, Address, Address]
       return name || null
     }
@@ -137,4 +174,3 @@ export async function getEnsAvatar(config: Config, p: { name: string; ipfsGatewa
   if (record.startsWith('eip155:')) return `https://metadata.ens.domains/mainnet/avatar/${encodeURIComponent(p.name)}`
   return null
 }
-

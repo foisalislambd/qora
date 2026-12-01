@@ -4,7 +4,7 @@ export function parseUnits(value: string, decimals: number): bigint {
   let v = value.trim()
   const neg = v.startsWith('-')
   if (neg) v = v.slice(1)
-  let [int = '0', frac = ''] = v.split('.')
+  const [int = '0', frac = ''] = v.split('.')
   if (frac.length > decimals) {
     // round half up on the dropped digits
     const keep = frac.slice(0, decimals)
@@ -20,7 +20,7 @@ export function parseUnits(value: string, decimals: number): bigint {
 /** Format an integer amount as a decimal string with `decimals`. */
 export function formatUnits(value: bigint, decimals: number): string {
   const neg = value < 0n
-  let s = (neg ? -value : value).toString().padStart(decimals + 1, '0')
+  const s = (neg ? -value : value).toString().padStart(decimals + 1, '0')
   const int = s.slice(0, s.length - decimals)
   const frac = s.slice(s.length - decimals).replace(/0+$/, '')
   return `${neg ? '-' : ''}${int}${frac ? '.' + frac : ''}`

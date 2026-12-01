@@ -1,4 +1,17 @@
-import { type Address, getAddress, encodeAbiParameters, keccak256, hashTypedData, concat, padHex, numberToHex, type Hex, slice, size, type SignedAuthorization } from '@qora/utils'
+import {
+  type Address,
+  getAddress,
+  encodeAbiParameters,
+  keccak256,
+  hashTypedData,
+  concat,
+  padHex,
+  numberToHex,
+  type Hex,
+  slice,
+  size,
+  type SignedAuthorization,
+} from '@qora/utils'
 
 export type EntryPointVersion = '0.6' | '0.7' | '0.8' | '0.9'
 
@@ -7,7 +20,10 @@ export const entryPoint07Address = '0x0000000071727De22E5E9d8BAf0edAc6f37da032' 
 export const entryPoint08Address = '0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108' as const
 export const entryPoint09Address = '0x433709009B8330FDa32311DF1C2AFA402eD8D009' as const
 export const ENTRY_POINTS: Record<EntryPointVersion, Address> = {
-  '0.6': entryPoint06Address, '0.7': entryPoint07Address, '0.8': entryPoint08Address, '0.9': entryPoint09Address,
+  '0.6': entryPoint06Address,
+  '0.7': entryPoint07Address,
+  '0.8': entryPoint08Address,
+  '0.9': entryPoint09Address,
 }
 /** `factory` marker meaning "this sender is an EIP-7702 delegated EOA" (EntryPoint ≥ v0.8). */
 export const EIP7702_FACTORY_MARKER = '0x7702000000000000000000000000000000000000' as const
@@ -87,9 +103,15 @@ export function toPackedUserOperation(op: UserOperation, opts: { forHash?: boole
 /** Reverse of toPackedUserOperation (e.g. for decoding handleOps calldata). */
 export function fromPackedUserOperation(p: PackedUserOperation): UserOperation {
   const op: UserOperation = {
-    sender: p.sender, nonce: p.nonce, callData: p.callData, signature: p.signature, preVerificationGas: p.preVerificationGas,
-    verificationGasLimit: BigInt(slice(p.accountGasLimits, 0, 16)), callGasLimit: BigInt(slice(p.accountGasLimits, 16, 32)),
-    maxPriorityFeePerGas: BigInt(slice(p.gasFees, 0, 16)), maxFeePerGas: BigInt(slice(p.gasFees, 16, 32)),
+    sender: p.sender,
+    nonce: p.nonce,
+    callData: p.callData,
+    signature: p.signature,
+    preVerificationGas: p.preVerificationGas,
+    verificationGasLimit: BigInt(slice(p.accountGasLimits, 0, 16)),
+    callGasLimit: BigInt(slice(p.accountGasLimits, 16, 32)),
+    maxPriorityFeePerGas: BigInt(slice(p.gasFees, 0, 16)),
+    maxFeePerGas: BigInt(slice(p.gasFees, 16, 32)),
   }
   if (size(p.initCode) >= 20) {
     op.factory = getAddress(slice(p.initCode, 0, 20))
@@ -129,7 +151,12 @@ export function getUserOperationTypedData(p: { userOperation: UserOperation; ent
 }
 
 /** userOpHash as computed by `EntryPoint.getUserOpHash` for each version. */
-export function getUserOperationHash(p: { userOperation: UserOperation; entryPointAddress?: Address; entryPointVersion: EntryPointVersion; chainId: number }): Hex {
+export function getUserOperationHash(p: {
+  userOperation: UserOperation
+  entryPointAddress?: Address
+  entryPointVersion: EntryPointVersion
+  chainId: number
+}): Hex {
   const ep = p.entryPointAddress ?? ENTRY_POINTS[p.entryPointVersion]
   const op = p.userOperation
   if (p.entryPointVersion === '0.8' || p.entryPointVersion === '0.9')
@@ -139,19 +166,48 @@ export function getUserOperationHash(p: { userOperation: UserOperation; entryPoi
     const initCode = getInitCode(op, { forHash: true })
     inner = encodeAbiParameters(
       ['address', 'uint256', 'bytes32', 'bytes32', 'uint256', 'uint256', 'uint256', 'uint256', 'uint256', 'bytes32'].map((type) => ({ type })),
-      [op.sender, op.nonce, keccak256(initCode), keccak256(op.callData), op.callGasLimit, op.verificationGasLimit, op.preVerificationGas, op.maxFeePerGas, op.maxPriorityFeePerGas, keccak256(op.paymasterAndData ?? '0x')],
+      [
+        op.sender,
+        op.nonce,
+        keccak256(initCode),
+        keccak256(op.callData),
+        op.callGasLimit,
+        op.verificationGasLimit,
+        op.preVerificationGas,
+        op.maxFeePerGas,
+        op.maxPriorityFeePerGas,
+        keccak256(op.paymasterAndData ?? '0x'),
+      ],
     )
   } else {
     const pk = toPackedUserOperation(op, { forHash: true })
     inner = encodeAbiParameters(
       ['address', 'uint256', 'bytes32', 'bytes32', 'bytes32', 'uint256', 'bytes32', 'bytes32'].map((type) => ({ type })),
-      [pk.sender, pk.nonce, keccak256(pk.initCode), keccak256(pk.callData), pk.accountGasLimits, pk.preVerificationGas, pk.gasFees, keccak256(pk.paymasterAndData)],
+      [
+        pk.sender,
+        pk.nonce,
+        keccak256(pk.initCode),
+        keccak256(pk.callData),
+        pk.accountGasLimits,
+        pk.preVerificationGas,
+        pk.gasFees,
+        keccak256(pk.paymasterAndData),
+      ],
     )
   }
   return keccak256(encodeAbiParameters([{ type: 'bytes32' }, { type: 'address' }, { type: 'uint256' }], [keccak256(inner), ep, BigInt(p.chainId)]))
 }
 
-const BIG_FIELDS = ['nonce', 'callGasLimit', 'verificationGasLimit', 'preVerificationGas', 'maxFeePerGas', 'maxPriorityFeePerGas', 'paymasterVerificationGasLimit', 'paymasterPostOpGasLimit'] as const
+const BIG_FIELDS = [
+  'nonce',
+  'callGasLimit',
+  'verificationGasLimit',
+  'preVerificationGas',
+  'maxFeePerGas',
+  'maxPriorityFeePerGas',
+  'paymasterVerificationGasLimit',
+  'paymasterPostOpGasLimit',
+] as const
 
 /** Serialise for bundler JSON-RPC (hex quantities, `eip7702Auth`). */
 export function formatUserOperationRequest(op: Partial<UserOperation>): Record<string, unknown> {
@@ -160,7 +216,14 @@ export function formatUserOperationRequest(op: Partial<UserOperation>): Record<s
     if (v === undefined) continue
     if (k === 'authorization') {
       const a = v as SignedAuthorization
-      out.eip7702Auth = { chainId: numberToHex(a.chainId), address: a.address, nonce: numberToHex(BigInt(a.nonce)), r: a.r, s: a.s, yParity: numberToHex(a.yParity) }
+      out.eip7702Auth = {
+        chainId: numberToHex(a.chainId),
+        address: a.address,
+        nonce: numberToHex(BigInt(a.nonce)),
+        r: a.r,
+        s: a.s,
+        yParity: numberToHex(a.yParity),
+      }
     } else if (k === 'factory' && v === '0x7702') out.factory = EIP7702_FACTORY_MARKER
     else out[k] = typeof v === 'bigint' ? numberToHex(v) : v
   }

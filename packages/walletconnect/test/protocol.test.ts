@@ -2,10 +2,35 @@ import { describe, expect, it } from 'vitest'
 import { createCipheriv, hkdfSync } from 'node:crypto'
 import { x25519 } from '@noble/curves/ed25519.js'
 import {
-  deriveSymKey, encrypt, decrypt, deserialize, hashKey, generateKeyPair, TYPE_0, TYPE_1, fromHex, toHex, toBase64,
-  fromBase64, toBase58, fromBase58, formatUri, parseUri, encodeIss, decodeIss, signRelayJwt, verifyRelayJwt,
-  generateEd25519KeyPair, decodeJwt, formatDeepLink, parseAccountId, parseChainId, isConformingNamespaces,
-  encodeTypeTwo, decodeTypeTwo, mergeNamespaces,
+  deriveSymKey,
+  encrypt,
+  decrypt,
+  deserialize,
+  hashKey,
+  generateKeyPair,
+  TYPE_0,
+  TYPE_1,
+  fromHex,
+  toHex,
+  toBase64,
+  fromBase64,
+  toBase58,
+  fromBase58,
+  formatUri,
+  parseUri,
+  encodeIss,
+  decodeIss,
+  signRelayJwt,
+  verifyRelayJwt,
+  generateEd25519KeyPair,
+  decodeJwt,
+  formatDeepLink,
+  parseAccountId,
+  parseChainId,
+  isConformingNamespaces,
+  encodeTypeTwo,
+  decodeTypeTwo,
+  mergeNamespaces,
 } from '@qora/walletconnect'
 
 // RFC 7748 §6.1
@@ -78,7 +103,12 @@ describe('pairing URI', () => {
   it('parses a reference-shaped URI', () => {
     const uri = `wc:${topic}@2?relay-protocol=irn&symKey=${symKey}&expiryTimestamp=1705669320&methods=wc_sessionPropose,wc_authRequest`
     expect(parseUri(uri)).toEqual({
-      protocol: 'wc', topic, version: 2, symKey, relay: { protocol: 'irn' }, expiryTimestamp: 1705669320,
+      protocol: 'wc',
+      topic,
+      version: 2,
+      symKey,
+      relay: { protocol: 'irn' },
+      expiryTimestamp: 1705669320,
       methods: ['wc_sessionPropose', 'wc_authRequest'],
     })
   })
@@ -113,7 +143,13 @@ describe('did:key + relay JWT', () => {
     const jwt = signRelayJwt({ keyPair: kp, aud: 'wss://relay.walletconnect.org', iat: 1_700_000_000 })
     const { header, payload } = decodeJwt(jwt)
     expect(header).toEqual({ alg: 'EdDSA', typ: 'JWT' })
-    expect(payload).toMatchObject({ aud: 'wss://relay.walletconnect.org', iat: 1_700_000_000, exp: 1_700_086_400, act: 'client_auth', iss: encodeIss(kp.publicKey) })
+    expect(payload).toMatchObject({
+      aud: 'wss://relay.walletconnect.org',
+      iat: 1_700_000_000,
+      exp: 1_700_086_400,
+      act: 'client_auth',
+      iss: encodeIss(kp.publicKey),
+    })
     expect(verifyRelayJwt(jwt, { now: 1_700_000_001 }).iss).toBe(encodeIss(kp.publicKey))
     const i = jwt.lastIndexOf('.') + 10
     const tampered = jwt.slice(0, i) + (jwt[i] === 'A' ? 'B' : 'A') + jwt.slice(i + 1)
@@ -127,8 +163,15 @@ describe('CAIP', () => {
     expect(parseChainId('eip155:1')).toEqual({ namespace: 'eip155', reference: '1' })
     expect(parseAccountId('eip155:137:0xab16a96D359eC26a11e2C2b3d8f8B8942d5Bfcdb')).toMatchObject({ reference: '137' })
     const required = { eip155: { chains: ['eip155:1'], methods: ['personal_sign'], events: ['chainChanged'] } }
-    expect(isConformingNamespaces(required, { eip155: { accounts: ['eip155:1:0xabc'], methods: ['personal_sign', 'eth_sendTransaction'], events: ['chainChanged'] } })).toBe(true)
+    expect(
+      isConformingNamespaces(required, {
+        eip155: { accounts: ['eip155:1:0xabc'], methods: ['personal_sign', 'eth_sendTransaction'], events: ['chainChanged'] },
+      }),
+    ).toBe(true)
     expect(isConformingNamespaces(required, { eip155: { accounts: ['eip155:10:0xabc'], methods: ['personal_sign'], events: ['chainChanged'] } })).toBe(false)
-    expect(mergeNamespaces(required, { eip155: { chains: ['eip155:10'], methods: ['eth_sign'], events: [] } }).eip155!.chains).toEqual(['eip155:1', 'eip155:10'])
+    expect(mergeNamespaces(required, { eip155: { chains: ['eip155:10'], methods: ['eth_sign'], events: [] } }).eip155!.chains).toEqual([
+      'eip155:1',
+      'eip155:10',
+    ])
   })
 })

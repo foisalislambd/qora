@@ -98,8 +98,13 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
     if (c.sent.size > 10_000) c.sent = new Set([...c.sent].slice(-5_000))
     mDelivered()
     send(c, {
-      id, jsonrpc: '2.0', method: 'irn_subscription',
-      params: { id: subId, data: { topic: m.topic, message: m.message, publishedAt: m.publishedAt, tag: m.tag, ...(m.attestation ? { attestation: m.attestation } : {}) } },
+      id,
+      jsonrpc: '2.0',
+      method: 'irn_subscription',
+      params: {
+        id: subId,
+        data: { topic: m.topic, message: m.message, publishedAt: m.publishedAt, tag: m.tag, ...(m.attestation ? { attestation: m.attestation } : {}) },
+      },
     })
   }
 
@@ -107,7 +112,10 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
   async function flushMailbox(c: Client, topic: string) {
     const list = (await storage.getMessages(topic)).filter((m) => m.publisher !== c.id && !c.sent.has(m.id))
     if (!list.length) return
-    const acked = await storage.delivered(c.id, list.map((m) => m.id))
+    const acked = await storage.delivered(
+      c.id,
+      list.map((m) => m.id),
+    )
     list.filter((m) => !acked.has(m.id)).forEach((m) => push(c, m))
   }
 
@@ -176,8 +184,13 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
         if (p.message.length > maxBytes) return fail(c, msg.id, -32602, 'Message too large')
         const ttl = Math.min(Math.max(Number(p.ttl) || 300, 10), maxTtl)
         const m: StoredMessage = {
-          id: randomBytes(12).toString('hex'), topic: p.topic.toLowerCase(), message: p.message, tag: Number(p.tag) || 0,
-          publishedAt: Date.now(), expiresAt: Date.now() + ttl * 1000, publisher: c.id,
+          id: randomBytes(12).toString('hex'),
+          topic: p.topic.toLowerCase(),
+          message: p.message,
+          tag: Number(p.tag) || 0,
+          publishedAt: Date.now(),
+          expiresAt: Date.now() + ttl * 1000,
+          publisher: c.id,
           ...(typeof p.attestation === 'string' && p.attestation.length < 4096 ? { attestation: p.attestation } : {}),
         }
         if (await storage.addMessage(m, maxMailbox)) {
@@ -218,7 +231,13 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
         if (!topicOk(p.topic)) return fail(c, msg.id, -32602, 'Invalid topic')
         const messages = (await storage.getMessages(p.topic.toLowerCase()))
           .filter((m) => m.publisher !== c.id)
-          .map((m) => ({ topic: m.topic, message: m.message, publishedAt: m.publishedAt, tag: m.tag, ...(m.attestation ? { attestation: m.attestation } : {}) }))
+          .map((m) => ({
+            topic: m.topic,
+            message: m.message,
+            publishedAt: m.publishedAt,
+            tag: m.tag,
+            ...(m.attestation ? { attestation: m.attestation } : {}),
+          }))
         return reply(c, msg.id, { messages, hasMore: false })
       }
       default:
@@ -281,7 +300,17 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
   const server: Server = createServer((req, res) => {
     const path = (req.url ?? '/').split('?')[0]
     if (path === '/health' || path === '/healthz') {
-      return void storage.stats().then((s) => json(res, 200, { status: 'ok', version: VERSION, node: nodeId, uptime: Math.round((Date.now() - startedAt) / 1000), clients: clients.size, topics: topics.size, stored: s.messages }))
+      return void storage.stats().then((s) =>
+        json(res, 200, {
+          status: 'ok',
+          version: VERSION,
+          node: nodeId,
+          uptime: Math.round((Date.now() - startedAt) / 1000),
+          clients: clients.size,
+          topics: topics.size,
+          stored: s.messages,
+        }),
+      )
     }
     if (path === '/ready' || path === '/readyz') {
       return void storage.ping().then((ok) => json(res, ok && !draining ? 200 : 503, { ready: ok && !draining, storage: ok, draining }))
@@ -310,11 +339,13 @@ export function createRelayServer(opts: RelayServerOptions = {}) {
     void storage.sweep().catch(() => mErrors())
     // Re-deliver un-acked messages older than 30s.
     const t = Date.now()
-    for (const c of clients) for (const [id, m] of c.inflight) if (t - m.publishedAt > 30_000 && m.expiresAt > t) {
-      c.inflight.delete(id)
-      c.sent.delete(m.id)
-      push(c, m)
-    }
+    for (const c of clients)
+      for (const [id, m] of c.inflight)
+        if (t - m.publishedAt > 30_000 && m.expiresAt > t) {
+          c.inflight.delete(id)
+          c.sent.delete(m.id)
+          push(c, m)
+        }
   }, 30_000)
   heartbeat.unref()
 

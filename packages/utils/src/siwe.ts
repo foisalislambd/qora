@@ -58,8 +58,14 @@ export function parseSiweMessage(message: string): SiweMessage {
     i += 2
   }
   const map: Record<string, string> = {
-    URI: 'uri', Version: 'version', 'Chain ID': 'chainId', Nonce: 'nonce', 'Issued At': 'issuedAt',
-    'Expiration Time': 'expirationTime', 'Not Before': 'notBefore', 'Request ID': 'requestId',
+    URI: 'uri',
+    Version: 'version',
+    'Chain ID': 'chainId',
+    Nonce: 'nonce',
+    'Issued At': 'issuedAt',
+    'Expiration Time': 'expirationTime',
+    'Not Before': 'notBefore',
+    'Request ID': 'requestId',
   }
   for (; i < lines.length; i++) {
     const line = lines[i]!
@@ -77,10 +83,7 @@ export function parseSiweMessage(message: string): SiweMessage {
 }
 
 /** Validate time bounds, domain and nonce (signature checked separately). */
-export function validateSiweMessage(
-  m: SiweMessage,
-  opts: { domain?: string; nonce?: string; address?: string; time?: Date } = {},
-): boolean {
+export function validateSiweMessage(m: SiweMessage, opts: { domain?: string; nonce?: string; address?: string; time?: Date } = {}): boolean {
   const now = opts.time ?? new Date()
   if (m.expirationTime && now >= m.expirationTime) return false
   if (m.notBefore && now < m.notBefore) return false

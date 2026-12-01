@@ -69,7 +69,9 @@ export function createBundlerClient(opts: BundlerClientOptions) {
       if (stateOverride) params.push(stateOverride)
       const r = await rpc<Record<string, string>>('eth_estimateUserOperationGas', params)
       const out: UserOperationGasEstimate = {
-        preVerificationGas: BigInt(r.preVerificationGas!), verificationGasLimit: BigInt(r.verificationGasLimit!), callGasLimit: BigInt(r.callGasLimit!),
+        preVerificationGas: BigInt(r.preVerificationGas!),
+        verificationGasLimit: BigInt(r.verificationGasLimit!),
+        callGasLimit: BigInt(r.callGasLimit!),
       }
       if (r.paymasterVerificationGasLimit) out.paymasterVerificationGasLimit = BigInt(r.paymasterVerificationGasLimit)
       if (r.paymasterPostOpGasLimit) out.paymasterPostOpGasLimit = BigInt(r.paymasterPostOpGasLimit)
@@ -86,7 +88,9 @@ export function createBundlerClient(opts: BundlerClientOptions) {
       const rc = (r.receipt ?? {}) as Record<string, unknown>
       return {
         ...(r as object),
-        nonce: big(r.nonce)!, actualGasCost: big(r.actualGasCost)!, actualGasUsed: big(r.actualGasUsed)!,
+        nonce: big(r.nonce)!,
+        actualGasCost: big(r.actualGasCost)!,
+        actualGasUsed: big(r.actualGasUsed)!,
         success: r.success === true || r.success === 'true',
         receipt: { ...rc, blockNumber: big(rc.blockNumber)! },
       } as UserOperationReceipt
@@ -111,14 +115,24 @@ export type BundlerClient = ReturnType<typeof createBundlerClient>
 /** ERC-7677 paymaster web service client (pm_getPaymasterStubData / pm_getPaymasterData). */
 export function createPaymasterClient(opts: { transport: Transport | string; context?: Record<string, unknown> }) {
   const transport = typeof opts.transport === 'string' ? http(opts.transport, { retryCount: 0 }) : opts.transport
-  type R = { paymaster?: Address; paymasterData?: Hex; paymasterAndData?: Hex; paymasterVerificationGasLimit?: Hex; paymasterPostOpGasLimit?: Hex; sponsor?: { name: string; icon?: string }; isFinal?: boolean }
+  type R = {
+    paymaster?: Address
+    paymasterData?: Hex
+    paymasterAndData?: Hex
+    paymasterVerificationGasLimit?: Hex
+    paymasterPostOpGasLimit?: Hex
+    sponsor?: { name: string; icon?: string }
+    isFinal?: boolean
+  }
   const parse = (r: R) => ({
     ...r,
     paymasterVerificationGasLimit: r.paymasterVerificationGasLimit ? BigInt(r.paymasterVerificationGasLimit) : undefined,
     paymasterPostOpGasLimit: r.paymasterPostOpGasLimit ? BigInt(r.paymasterPostOpGasLimit) : undefined,
   })
-  const call = (method: string) => async (op: Partial<UserOperation>, entryPoint: Address, chainId: number, context = opts.context) =>
-    parse(await transport.request<R>({ method, params: [formatUserOperationRequest(op), entryPoint, numberToHex(chainId), context ?? {}] }))
+  const call =
+    (method: string) =>
+    async (op: Partial<UserOperation>, entryPoint: Address, chainId: number, context = opts.context) =>
+      parse(await transport.request<R>({ method, params: [formatUserOperationRequest(op), entryPoint, numberToHex(chainId), context ?? {}] }))
   return { getPaymasterStubData: call('pm_getPaymasterStubData'), getPaymasterData: call('pm_getPaymasterData') }
 }
 export type PaymasterClient = ReturnType<typeof createPaymasterClient>

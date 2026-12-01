@@ -29,7 +29,13 @@ const RPC: Record<SolanaChain, string> = {
 export function createSolanaConfig(opts: SolanaConfigOptions = {}) {
   const key = opts.storageKey ?? 'qora.solana.wallet'
   const reg = getWallets()
-  let state: SolanaState = { wallets: reg.get().filter(isSolanaWallet), wallet: null, account: null, status: 'disconnected', chain: opts.chain ?? 'solana:mainnet' }
+  let state: SolanaState = {
+    wallets: reg.get().filter(isSolanaWallet),
+    wallet: null,
+    account: null,
+    status: 'disconnected',
+    chain: opts.chain ?? 'solana:mainnet',
+  }
   const listeners = new Set<(s: SolanaState) => void>()
   const set = (p: Partial<SolanaState>) => {
     state = { ...state, ...p }
@@ -116,7 +122,11 @@ export function createSolanaConfig(opts: SolanaConfigOptions = {}) {
   }
 
   async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-    const res = await fetch(opts.rpcUrl ?? RPC[state.chain], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+    const res = await fetch(opts.rpcUrl ?? RPC[state.chain], {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    })
     const j = await res.json()
     if (j.error) throw new Error(j.error.message)
     return j.result

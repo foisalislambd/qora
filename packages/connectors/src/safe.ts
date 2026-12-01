@@ -24,7 +24,8 @@ export class SafeAppsCommunicator {
     const p = this.pending.get(d.id)
     if (!p) return
     this.pending.delete(d.id)
-    d.success ? p.resolve(d.data) : p.reject(new Error(d.error ?? 'Safe request failed'))
+    if (d.success) p.resolve(d.data)
+    else p.reject(new Error(d.error ?? 'Safe request failed'))
   }
   send<T>(method: string, params: unknown, timeout = 0): Promise<T> {
     const id = Math.random().toString(16).slice(2) + Date.now().toString(16)
@@ -52,7 +53,15 @@ export function createSafeProvider(comm: SafeAppsCommunicator, info: SafeInfo): 
         case 'net_version':
           return method === 'eth_chainId' ? numberToHex(info.chainId) : String(info.chainId)
         case 'personal_sign': {
-          const msg = isHex(p[0]) ? (() => { try { return hexToString(p[0]) } catch { return p[0] } })() : p[0]
+          const msg = isHex(p[0])
+            ? (() => {
+                try {
+                  return hexToString(p[0])
+                } catch {
+                  return p[0]
+                }
+              })()
+            : p[0]
           const r = await comm.send<{ signature?: string; safeTxHash?: string }>('signMessage', { message: msg })
           return r.signature ?? '0x'
         }

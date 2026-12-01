@@ -69,5 +69,4 @@ export function getWallets() {
 }
 
 /** Wallets that can be used on Solana (support a solana chain + standard:connect). */
-export const isSolanaWallet = (w: Wallet): boolean =>
-  w.chains.some((c) => c.startsWith('solana:')) && 'standard:connect' in w.features
+export const isSolanaWallet = (w: Wallet): boolean => w.chains.some((c) => c.startsWith('solana:')) && 'standard:connect' in w.features

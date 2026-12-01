@@ -37,7 +37,11 @@ export function parseUri(uri: string): PairingUri {
   const exp = q.get('expiryTimestamp')
   if (exp) out.expiryTimestamp = Number(exp)
   const methods = q.get('methods')
-  if (methods) out.methods = methods.replace(/^\[|\]$/g, '').split(',').filter(Boolean)
+  if (methods)
+    out.methods = methods
+      .replace(/^\[|\]$/g, '')
+      .split(',')
+      .filter(Boolean)
   return out
 }
 

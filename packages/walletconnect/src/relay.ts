@@ -88,7 +88,13 @@ export class RelayClient {
   /** Full connection URL with auth JWT. */
   buildUrl(): string {
     const auth = signRelayJwt({ keyPair: this.opts.keyPair, aud: this.relayUrl })
-    const q = new URLSearchParams({ auth, ...(this.opts.projectId ? { projectId: this.opts.projectId } : {}), ua: this.opts.userAgent ?? 'wc-2/qora-0.1.0', useOnCloseEvent: 'true', ...this.opts.query })
+    const q = new URLSearchParams({
+      auth,
+      ...(this.opts.projectId ? { projectId: this.opts.projectId } : {}),
+      ua: this.opts.userAgent ?? 'wc-2/qora-0.1.0',
+      useOnCloseEvent: 'true',
+      ...this.opts.query,
+    })
     return `${this.relayUrl}${this.relayUrl.includes('?') ? '&' : '?'}${q.toString()}`
   }
 
@@ -212,7 +218,10 @@ export class RelayClient {
 
   async publish(topic: string, message: string, opts: PublishOptions = {}): Promise<void> {
     await this.rpc<boolean>('irn_publish', {
-      topic, message, ttl: opts.ttl ?? 300, tag: opts.tag ?? 0,
+      topic,
+      message,
+      ttl: opts.ttl ?? 300,
+      tag: opts.tag ?? 0,
       ...(opts.prompt ? { prompt: true } : {}),
       ...(opts.attestation ? { attestation: opts.attestation } : {}),
     })

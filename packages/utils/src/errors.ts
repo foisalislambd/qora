@@ -17,6 +17,7 @@ export class QoraError extends Error {
   }
   /** Walk the `cause` chain; returns the first error matching `fn` (or the deepest one). */
   walk(fn?: (e: unknown) => boolean): unknown {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     let e: unknown = this
     while (e && typeof e === 'object') {
       if (fn?.(e)) return e

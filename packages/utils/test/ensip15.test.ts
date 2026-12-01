@@ -18,7 +18,7 @@ describe('ENSIP-15 normalisation', () => {
         got = ensNormalize(t.name)
       } catch {}
       const ok = t.error ? got === undefined : got === (t.norm ?? t.name)
-      if (!ok && failures.length < 10) failures.push(JSON.stringify({ name: t.name, expected: t.error ? 'error' : t.norm ?? t.name, got }))
+      if (!ok && failures.length < 10) failures.push(JSON.stringify({ name: t.name, expected: t.error ? 'error' : (t.norm ?? t.name), got }))
     }
     expect(tests.length).toBeGreaterThan(30000)
     expect(failures, `suite ${version}`).toEqual([])

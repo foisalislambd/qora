@@ -27,7 +27,8 @@ export interface AbiError {
   name: string
   inputs: readonly AbiParameter[]
 }
-export type AbiItem = AbiFunction | AbiEvent | AbiError | { type: 'constructor' | 'fallback' | 'receive'; inputs?: readonly AbiParameter[]; stateMutability?: string }
+export type AbiItem =
+  AbiFunction | AbiEvent | AbiError | { type: 'constructor' | 'fallback' | 'receive'; inputs?: readonly AbiParameter[]; stateMutability?: string }
 export type Abi = readonly AbiItem[]
 
 const ARRAY = /^(.*)\[(\d*)\]$/
@@ -50,7 +51,7 @@ function padRight32(h: string): string {
 function encodeTuple(params: readonly AbiParameter[], values: readonly unknown[]): string {
   if (params.length !== values.length) throw new Error(`ABI: expected ${params.length} values, got ${values.length}`)
   const parts = params.map((p, i) => ({ dyn: isDynamic(p), data: encodeParam(p, values[i]) }))
-  let headSize = parts.reduce((n, p) => n + (p.dyn ? 32 : p.data.length / 2), 0)
+  const headSize = parts.reduce((n, p) => n + (p.dyn ? 32 : p.data.length / 2), 0)
   let head = ''
   let tail = ''
   for (const p of parts) {
@@ -70,7 +71,10 @@ function encodeParam(p: AbiParameter, value: unknown): string {
     const arr = value as readonly unknown[]
     if (!Array.isArray(arr)) throw new Error(`ABI: expected array for ${t}`)
     if (m[2] !== '' && arr.length !== Number(m[2])) throw new Error(`ABI: expected ${m[2]} items for ${t}`)
-    const body = encodeTuple(arr.map(() => inner), arr)
+    const body = encodeTuple(
+      arr.map(() => inner),
+      arr,
+    )
     return m[2] === '' ? word(arr.length) + body : body
   }
   if (t === 'tuple') {
@@ -162,7 +166,11 @@ function decodeParam(p: AbiParameter, data: Uint8Array, off: number): unknown {
       len = Number(readWord(data, off))
       start = off + 32
     } else len = Number(m[2])
-    return decodeTuple(Array.from({ length: len }, () => inner), data, start)
+    return decodeTuple(
+      Array.from({ length: len }, () => inner),
+      data,
+      start,
+    )
   }
   if (t === 'tuple') {
     const comps = p.components ?? []
@@ -200,18 +208,16 @@ export function formatAbiParameter(p: AbiParameter): string {
   return p.type
 }
 
-export const toSignature = (item: { name: string; inputs: readonly AbiParameter[] }): string =>
-  `${item.name}(${item.inputs.map(formatAbiParameter).join(',')})`
+export const toSignature = (item: { name: string; inputs: readonly AbiParameter[] }): string => `${item.name}(${item.inputs.map(formatAbiParameter).join(',')})`
 
-export const toFunctionSelector = (item: AbiFunction | AbiError | string): Hex =>
-  slice(id(typeof item === 'string' ? item : toSignature(item)), 0, 4)
+export const toFunctionSelector = (item: AbiFunction | AbiError | string): Hex => slice(id(typeof item === 'string' ? item : toSignature(item)), 0, 4)
 
 export const toEventTopic = (item: AbiEvent | string): Hex => id(typeof item === 'string' ? item : toSignature(item))
 
 function findItem<T extends 'function' | 'event' | 'error'>(abi: Abi, type: T, name: string, argc?: number) {
   const items = abi.filter((i) => i.type === type && (i as AbiFunction).name === name) as (AbiFunction | AbiEvent | AbiError)[]
   if (!items.length) throw new Error(`ABI: ${type} "${name}" not found`)
-  return (argc === undefined ? items[0] : items.find((i) => i.inputs.length === argc) ?? items[0])!
+  return (argc === undefined ? items[0] : (items.find((i) => i.inputs.length === argc) ?? items[0]))!
 }
 
 export function encodeFunctionData(p: { abi: Abi; functionName: string; args?: readonly unknown[] }): Hex {
@@ -306,7 +312,11 @@ function parseParam(src: string): AbiParameter {
       }
     }
     const comps = splitTop(s.slice(1, end)).map(parseParam)
-    const rest = s.slice(end + 1).trim().split(/\s+/).filter(Boolean)
+    const rest = s
+      .slice(end + 1)
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
     const arr = rest[0]?.startsWith('[') ? rest.shift()! : ''
     const p: AbiParameter = { type: 'tuple' + arr, components: comps }
     if (rest.includes('indexed')) p.indexed = true

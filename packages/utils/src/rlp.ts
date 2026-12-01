@@ -61,7 +61,7 @@ function dec(b: Uint8Array, pos: number): [RlpOutput, number] {
     end = start + readLen(b, pos + 1, ll)
   }
   const items: RlpOutput[] = []
-  for (let i = start; i < end; ) {
+  for (let i = start; i < end;) {
     const [v, next] = dec(b, i)
     items.push(v)
     i = next

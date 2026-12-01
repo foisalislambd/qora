@@ -131,8 +131,7 @@ export const watchAccount = (config: Config, p: { onChange: (a: GetAccountReturn
   config.subscribe(() => getAccount(config), p.onChange, { equalityFn: accountEq })
 
 export const getChainId = (config: Config): number => config.getState().chainId
-export const watchChainId = (config: Config, p: { onChange: (id: number, prev: number) => void }) =>
-  config.subscribe((s) => s.chainId, p.onChange)
+export const watchChainId = (config: Config, p: { onChange: (id: number, prev: number) => void }) => config.subscribe((s) => s.chainId, p.onChange)
 export const getConnections = (config: Config) => [...config.getState().connections.values()]
 export const getConnectors = (config: Config) => config.connectors
 export const watchConnectors = (config: Config, p: { onChange: (c: readonly Connector[]) => void }) =>
@@ -176,13 +175,12 @@ export interface ConnectorClient {
 }
 
 /** Resolve the active wallet provider, optionally switching to `chainId` first. */
-export async function getConnectorClient(config: Config, params: { chainId?: number; account?: Address; connector?: Connector } = {}): Promise<ConnectorClient> {
+export async function getConnectorClient(
+  config: Config,
+  params: { chainId?: number; account?: Address; connector?: Connector } = {},
+): Promise<ConnectorClient> {
   const s = config.getState()
-  const conn = params.connector
-    ? s.connections.get(params.connector.uid)
-    : s.current
-      ? s.connections.get(s.current)
-      : undefined
+  const conn = params.connector ? s.connections.get(params.connector.uid) : s.current ? s.connections.get(s.current) : undefined
   if (!conn) throw new ConnectorNotConnectedError()
   if (params.chainId && params.chainId !== conn.chainId) await switchChain(config, { chainId: params.chainId, connector: conn.connector })
   const provider = await conn.connector.getProvider({ chainId: params.chainId ?? conn.chainId })

@@ -27,8 +27,7 @@ export function recoverAddress({ hash, signature }: { hash: Hex; signature: Hex 
 export const recoverMessageAddress = (p: { message: string | { raw: Hex }; signature: Hex }): Address =>
   recoverAddress({ hash: hashMessage(p.message), signature: p.signature })
 
-export const recoverTypedDataAddress = (p: TypedData & { signature: Hex }): Address =>
-  recoverAddress({ hash: hashTypedData(p), signature: p.signature })
+export const recoverTypedDataAddress = (p: TypedData & { signature: Hex }): Address => recoverAddress({ hash: hashTypedData(p), signature: p.signature })
 
 /** Verify an EOA personal_sign signature (for smart accounts use ERC-1271 via readContract). */
 export function verifyMessage(p: { address: string; message: string | { raw: Hex }; signature: Hex }): boolean {

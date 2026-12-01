@@ -1,7 +1,24 @@
 import {
-  type Config, type Connector, type GetAccountReturnType, connect, disconnect, getAccount, getBalance, signMessage, switchChain,
-  watchAccount, watchChainId, signTypedData, sendTransaction, writeContract, readContract, getEnsName, reconnect,
-  type ReadContractParameters, type SendTransactionParameters, type WriteContractParameters,
+  type Config,
+  type Connector,
+  type GetAccountReturnType,
+  connect,
+  disconnect,
+  getAccount,
+  getBalance,
+  signMessage,
+  switchChain,
+  watchAccount,
+  watchChainId,
+  signTypedData,
+  sendTransaction,
+  writeContract,
+  readContract,
+  getEnsName,
+  reconnect,
+  type ReadContractParameters,
+  type SendTransactionParameters,
+  type WriteContractParameters,
 } from '@qora/core'
 import type { Address, TypedData } from '@qora/utils'
 import { type App, type InjectionKey, type Ref, inject, onScopeDispose, readonly, ref, shallowRef, watch, unref, type MaybeRef, getCurrentScope } from 'vue'
@@ -129,13 +146,19 @@ export function useBalance(p: { address?: MaybeRef<Address | undefined>; chainId
 
 export function useEnsName(p: { address: MaybeRef<Address | undefined> }, config?: Config) {
   const c = useConfig(config)
-  return useWatched(() => unref(p.address), () => {
-    const a = unref(p.address)
-    return a ? getEnsName(c, { address: a }) : undefined
-  })
+  return useWatched(
+    () => unref(p.address),
+    () => {
+      const a = unref(p.address)
+      return a ? getEnsName(c, { address: a }) : undefined
+    },
+  )
 }
 
 export function useReadContract(p: MaybeRef<ReadContractParameters>, config?: Config) {
   const c = useConfig(config)
-  return useWatched(() => JSON.stringify(unref(p), (_, v) => (typeof v === 'bigint' ? v.toString() : v)), () => readContract(c, unref(p)))
+  return useWatched(
+    () => JSON.stringify(unref(p), (_, v) => (typeof v === 'bigint' ? v.toString() : v)),
+    () => readContract(c, unref(p)),
+  )
 }

@@ -4,8 +4,16 @@
  * (`x-batch-gateway:true`) used by the Universal Resolver.
  */
 import {
-  type Abi, type Address, type Hex, concat, decodeAbiParameters, decodeErrorResult, encodeAbiParameters, isAddressEqual,
-  RpcError, toFunctionSelector,
+  type Abi,
+  type Address,
+  type Hex,
+  concat,
+  decodeAbiParameters,
+  decodeErrorResult,
+  encodeAbiParameters,
+  isAddressEqual,
+  RpcError,
+  toFunctionSelector,
 } from '@qora/utils'
 import { QoraError } from './errors.js'
 
@@ -15,11 +23,29 @@ const MAX_DEPTH = 4
 const MAX_QUERIES = 256
 const TIMEOUT = 10_000
 
-const OFFCHAIN_LOOKUP_ABI: Abi = [{
-  type: 'error', name: 'OffchainLookup',
-  inputs: [{ name: 'sender', type: 'address' }, { name: 'urls', type: 'string[]' }, { name: 'callData', type: 'bytes' }, { name: 'callbackFunction', type: 'bytes4' }, { name: 'extraData', type: 'bytes' }],
-}]
-const BATCH_QUERY = [{ type: 'tuple[]', components: [{ name: 'sender', type: 'address' }, { name: 'urls', type: 'string[]' }, { name: 'data', type: 'bytes' }] }] as const
+const OFFCHAIN_LOOKUP_ABI: Abi = [
+  {
+    type: 'error',
+    name: 'OffchainLookup',
+    inputs: [
+      { name: 'sender', type: 'address' },
+      { name: 'urls', type: 'string[]' },
+      { name: 'callData', type: 'bytes' },
+      { name: 'callbackFunction', type: 'bytes4' },
+      { name: 'extraData', type: 'bytes' },
+    ],
+  },
+]
+const BATCH_QUERY = [
+  {
+    type: 'tuple[]',
+    components: [
+      { name: 'sender', type: 'address' },
+      { name: 'urls', type: 'string[]' },
+      { name: 'data', type: 'bytes' },
+    ],
+  },
+] as const
 const QUERY_SELECTOR = toFunctionSelector('query((address,string[],bytes)[])')
 const HTTP_ERROR_SELECTOR = toFunctionSelector('HttpError(uint16,string)')
 const ERROR_SELECTOR = '0x08c379a0'
@@ -34,7 +60,10 @@ export class OffchainLookupError extends QoraError {
 export type CcipRequest = (p: { sender: Address; urls: readonly string[]; data: Hex }) => Promise<Hex>
 
 class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message)
   }
 }
@@ -52,7 +81,11 @@ export const ccipRequest: CcipRequest = async ({ sender, urls, data }) => {
     const ctrl = new AbortController()
     const t = setTimeout(() => ctrl.abort(), TIMEOUT)
     try {
-      const res = await fetch(u, { method: post ? 'POST' : 'GET', signal: ctrl.signal, ...(post ? { body: JSON.stringify({ data, sender }), headers: { 'content-type': 'application/json' } } : {}) })
+      const res = await fetch(u, {
+        method: post ? 'POST' : 'GET',
+        signal: ctrl.signal,
+        ...(post ? { body: JSON.stringify({ data, sender }), headers: { 'content-type': 'application/json' } } : {}),
+      })
       const text = await res.text()
       let result: unknown = text
       let message: string | undefined
@@ -91,23 +124,26 @@ async function localBatch(data: Hex, request: CcipRequest, budget: { queries: nu
   const [queries] = decodeAbiParameters(BATCH_QUERY as any, ('0x' + data.slice(10)) as Hex) as [{ sender: Address; urls: string[]; data: Hex }[]]
   const failures: boolean[] = []
   const responses: Hex[] = []
-  await Promise.all(queries.map(async (q, i) => {
-    try {
-      if (q.urls.includes(LOCAL_BATCH_GATEWAY)) {
-        if (depth + 1 >= MAX_DEPTH) throw new Error('batch depth exceeded')
-        responses[i] = await localBatch(q.data, request, budget, depth + 1)
-      } else {
-        if (budget.queries-- <= 0) throw new Error('query budget exceeded')
-        responses[i] = await request({ sender: q.sender, urls: q.urls, data: q.data })
+  await Promise.all(
+    queries.map(async (q, i) => {
+      try {
+        if (q.urls.includes(LOCAL_BATCH_GATEWAY)) {
+          if (depth + 1 >= MAX_DEPTH) throw new Error('batch depth exceeded')
+          responses[i] = await localBatch(q.data, request, budget, depth + 1)
+        } else {
+          if (budget.queries-- <= 0) throw new Error('query budget exceeded')
+          responses[i] = await request({ sender: q.sender, urls: q.urls, data: q.data })
+        }
+        failures[i] = false
+      } catch (e) {
+        failures[i] = true
+        responses[i] =
+          e instanceof HttpError
+            ? concat([HTTP_ERROR_SELECTOR, encodeAbiParameters([{ type: 'uint16' }, { type: 'string' }], [e.status, e.message])])
+            : concat([ERROR_SELECTOR, encodeAbiParameters([{ type: 'string' }], [(e as Error).message])])
       }
-      failures[i] = false
-    } catch (e) {
-      failures[i] = true
-      responses[i] = e instanceof HttpError
-        ? concat([HTTP_ERROR_SELECTOR, encodeAbiParameters([{ type: 'uint16' }, { type: 'string' }], [e.status, e.message])])
-        : concat([ERROR_SELECTOR, encodeAbiParameters([{ type: 'string' }], [(e as Error).message])])
-    }
-  }))
+    }),
+  )
   return encodeAbiParameters([{ type: 'bool[]' }, { type: 'bytes[]' }], [failures, responses])
 }
 

@@ -6,7 +6,11 @@ const env = process.env
 const relay = createRelayServer({
   port: Number(env.PORT ?? 8787),
   host: env.HOST ?? '0.0.0.0',
-  projectIds: env.PROJECT_IDS ? env.PROJECT_IDS.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+  projectIds: env.PROJECT_IDS
+    ? env.PROJECT_IDS.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : undefined,
   requireAuth: env.REQUIRE_AUTH !== 'false',
   storage: env.REDIS_URL ? new RedisStorage({ url: env.REDIS_URL, prefix: env.REDIS_PREFIX }) : undefined,
   nodeId: env.NODE_ID,

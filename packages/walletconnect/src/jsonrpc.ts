@@ -35,7 +35,10 @@ export const isResponse = (p: unknown): p is JsonRpcResponse => typeof p === 'ob
 export const isError = (p: unknown): p is JsonRpcError => typeof p === 'object' && p !== null && 'error' in p
 
 /** Sign/pairing method → IRN publish options (ttl seconds, tag). From the WC RPC methods spec. */
-export const RPC_OPTS: Record<string, { req: { ttl: number; tag: number; prompt?: boolean }; res: { ttl: number; tag: number }; reject?: { ttl: number; tag: number } }> = {
+export const RPC_OPTS: Record<
+  string,
+  { req: { ttl: number; tag: number; prompt?: boolean }; res: { ttl: number; tag: number }; reject?: { ttl: number; tag: number } }
+> = {
   wc_pairingDelete: { req: { ttl: 86400, tag: 1000 }, res: { ttl: 86400, tag: 1001 } },
   wc_pairingPing: { req: { ttl: 30, tag: 1002 }, res: { ttl: 30, tag: 1003 } },
   wc_sessionPropose: { req: { ttl: 300, tag: 1100, prompt: true }, res: { ttl: 300, tag: 1101 }, reject: { ttl: 300, tag: 1120 } },

@@ -15,9 +15,7 @@ export interface EthereumProviderOptions extends Omit<SignClientOptions, 'metada
   rpcMap?: Record<number, string>
 }
 
-const WALLET_METHODS = new Set([
-  ...EIP155_METHODS.filter((m) => !['eth_accounts', 'eth_requestAccounts', 'eth_chainId'].includes(m)),
-])
+const WALLET_METHODS = new Set([...EIP155_METHODS.filter((m) => !['eth_accounts', 'eth_requestAccounts', 'eth_chainId'].includes(m))])
 
 /**
  * EIP-1193 provider backed by our SignClient — lets the rest of qora treat a
@@ -152,7 +150,8 @@ export class EthereumProvider {
         return res
       }
     }
-    if (WALLET_METHODS.has(method) || method.startsWith('wallet_') || method.startsWith('eth_sign') || method === 'personal_sign') return this.walletRequest<T>(method, params)
+    if (WALLET_METHODS.has(method) || method.startsWith('wallet_') || method.startsWith('eth_sign') || method === 'personal_sign')
+      return this.walletRequest<T>(method, params)
     return this.rpcRequest<T>(method, params)
   }
 
@@ -164,7 +163,11 @@ export class EthereumProvider {
   private async rpcRequest<T>(method: string, params: unknown): Promise<T> {
     const url = this.opts.rpcMap?.[this.chainId]
     if (!url) return this.walletRequest<T>(method, params)
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params: params ?? [] }) })
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params: params ?? [] }),
+    })
     const json = await res.json()
     if (json.error) throw Object.assign(new Error(json.error.message), { code: json.error.code, data: json.error.data })
     return json.result

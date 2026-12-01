@@ -1,11 +1,38 @@
 import { describe, expect, it } from 'vitest'
 import { secp256k1 } from '@noble/curves/secp256k1.js'
 import {
-  keccak256, getAddress, isAddress, parseEther, formatEther, parseUnits, formatUnits, encodeFunctionData,
-  encodeAbiParameters, decodeAbiParameters, toFunctionSelector, parseAbiItem, decodeFunctionResult, encodeType,
-  hashTypedData, hashDomain, namehash, hashMessage, recoverMessageAddress, publicKeyToAddress, bytesToHex,
-  hexToBytes, numberToHex, hexToBigInt, createSiweMessage, parseSiweMessage, validateSiweMessage, decodeErrorResult,
-  encodePacked, stringToHex, parseAbi, toHex,
+  keccak256,
+  getAddress,
+  isAddress,
+  parseEther,
+  formatEther,
+  parseUnits,
+  formatUnits,
+  encodeFunctionData,
+  encodeAbiParameters,
+  decodeAbiParameters,
+  toFunctionSelector,
+  parseAbiItem,
+  decodeFunctionResult,
+  encodeType,
+  hashTypedData,
+  hashDomain,
+  namehash,
+  hashMessage,
+  recoverMessageAddress,
+  publicKeyToAddress,
+  bytesToHex,
+  hexToBytes,
+  numberToHex,
+  hexToBigInt,
+  createSiweMessage,
+  parseSiweMessage,
+  validateSiweMessage,
+  decodeErrorResult,
+  encodePacked,
+  stringToHex,
+  parseAbi,
+  toHex,
 } from '@qora/utils'
 
 describe('hex & hash', () => {
@@ -68,15 +95,18 @@ describe('ABI', () => {
   })
   it('round-trips nested tuples and arrays', () => {
     const params = [
-      { type: 'tuple[]', components: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'int128' }, { name: 'memo', type: 'string' }] },
+      {
+        type: 'tuple[]',
+        components: [
+          { name: 'to', type: 'address' },
+          { name: 'amount', type: 'int128' },
+          { name: 'memo', type: 'string' },
+        ],
+      },
       { type: 'bool' },
       { type: 'bytes32[2]' },
     ]
-    const values = [
-      [{ to: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed', amount: -42n, memo: 'hi ✓' }],
-      true,
-      ['0x' + '11'.repeat(32), '0x' + '22'.repeat(32)],
-    ]
+    const values = [[{ to: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed', amount: -42n, memo: 'hi ✓' }], true, ['0x' + '11'.repeat(32), '0x' + '22'.repeat(32)]]
     expect(decodeAbiParameters(params, encodeAbiParameters(params, values))).toEqual(values)
   })
   it('decodes function results and revert strings', () => {
@@ -94,8 +124,15 @@ describe('EIP-712 (spec Mail example)', () => {
   const td = {
     domain: { name: 'Ether Mail', version: '1', chainId: 1, verifyingContract: '0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC' as const },
     types: {
-      Person: [{ name: 'name', type: 'string' }, { name: 'wallet', type: 'address' }],
-      Mail: [{ name: 'from', type: 'Person' }, { name: 'to', type: 'Person' }, { name: 'contents', type: 'string' }],
+      Person: [
+        { name: 'name', type: 'string' },
+        { name: 'wallet', type: 'address' },
+      ],
+      Mail: [
+        { name: 'from', type: 'Person' },
+        { name: 'to', type: 'Person' },
+        { name: 'contents', type: 'string' },
+      ],
     },
     primaryType: 'Mail',
     message: {
@@ -132,9 +169,16 @@ describe('signatures', () => {
 describe('SIWE (EIP-4361)', () => {
   it('creates, parses and validates', () => {
     const m = {
-      domain: 'example.com', address: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed' as const, statement: 'Sign in to qora',
-      uri: 'https://example.com', chainId: 1, nonce: 'abcdef1234', issuedAt: new Date('2026-01-01T00:00:00.000Z'),
-      expirationTime: new Date('2030-01-01T00:00:00.000Z'), resources: ['ipfs://x', 'https://y'], version: '1' as const,
+      domain: 'example.com',
+      address: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed' as const,
+      statement: 'Sign in to qora',
+      uri: 'https://example.com',
+      chainId: 1,
+      nonce: 'abcdef1234',
+      issuedAt: new Date('2026-01-01T00:00:00.000Z'),
+      expirationTime: new Date('2030-01-01T00:00:00.000Z'),
+      resources: ['ipfs://x', 'https://y'],
+      version: '1' as const,
     }
     const text = createSiweMessage(m)
     expect(text.split('\n')[0]).toBe('example.com wants you to sign in with your Ethereum account:')

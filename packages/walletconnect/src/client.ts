@@ -1,16 +1,47 @@
 import {
-  type AuthenticateParams, type Cacao, type Eip1271Call, type SessionAuthenticateRequest, type SessionAuthenticateResult,
-  buildNamespacesFromAuth, createRecap, encodeRecap, getRecapFromResources, isCacaoBoundToRequest, mergeEncodedRecaps, verifyCacao,
+  type AuthenticateParams,
+  type Cacao,
+  type Eip1271Call,
+  type SessionAuthenticateRequest,
+  type SessionAuthenticateResult,
+  buildNamespacesFromAuth,
+  createRecap,
+  encodeRecap,
+  getRecapFromResources,
+  isCacaoBoundToRequest,
+  mergeEncodedRecaps,
+  verifyCacao,
 } from './auth.js'
 import { type ProposalNamespaces, type SessionNamespaces, isConformingNamespaces, getNamespaceChains } from './caip.js'
 import {
-  type KeyPair, decodeTypeTwo, decrypt, deriveSymKey, deserialize, encodeTypeTwo, encrypt, envelopeType, generateKeyPair, generateRandomBytes32,
-  hashKey, hashMessage, TYPE_1, TYPE_2,
+  type KeyPair,
+  decodeTypeTwo,
+  decrypt,
+  deriveSymKey,
+  deserialize,
+  encodeTypeTwo,
+  encrypt,
+  envelopeType,
+  generateKeyPair,
+  generateRandomBytes32,
+  hashKey,
+  hashMessage,
+  TYPE_1,
+  TYPE_2,
 } from './crypto.js'
 import { toHex } from './encoding.js'
 import {
-  type JsonRpcPayload, type JsonRpcRequest, formatError, formatRequest, formatResult, isError, isRequest, isResponse,
-  RPC_OPTS, SDK_ERRORS, WalletConnectError,
+  type JsonRpcPayload,
+  type JsonRpcRequest,
+  formatError,
+  formatRequest,
+  formatResult,
+  isError,
+  isRequest,
+  isResponse,
+  RPC_OPTS,
+  SDK_ERRORS,
+  WalletConnectError,
 } from './jsonrpc.js'
 import { ed25519FromHex } from './jwt.js'
 import { DEFAULT_RELAY_URL, RelayClient, type RelayMessage, type WebSocketFactory } from './relay.js'
@@ -104,9 +135,10 @@ export class SignClient {
   private constructor(opts: SignClientOptions, persisted: Persisted | null) {
     this.metadata = opts.metadata
     this.opts = opts
-    this.verify = opts.verify instanceof VerifyClient
-      ? opts.verify
-      : new VerifyClient({ projectId: opts.projectId, disabled: !(opts.verify ?? typeof window !== 'undefined') })
+    this.verify =
+      opts.verify instanceof VerifyClient
+        ? opts.verify
+        : new VerifyClient({ projectId: opts.projectId, disabled: !(opts.verify ?? typeof window !== 'undefined') })
     this.storage = opts.storage ?? localKV()
     this.prefix = opts.storagePrefix ?? 'wc@2:qora'
     this.timeout = opts.requestTimeout ?? 5 * 60_000
@@ -152,7 +184,8 @@ export class SignClient {
     this.listeners.get(event)?.forEach((fn) => {
       try {
         const r = fn(payload) as unknown
-        if (r && typeof (r as Promise<unknown>).catch === 'function') (r as Promise<unknown>).catch((e) => console.error('[qora/walletconnect] listener error', e))
+        if (r && typeof (r as Promise<unknown>).catch === 'function')
+          (r as Promise<unknown>).catch((e) => console.error('[qora/walletconnect] listener error', e))
       } catch (e) {
         console.error('[qora/walletconnect] listener error', e)
       }
@@ -198,7 +231,12 @@ export class SignClient {
     await open(url)
   }
 
-  private async publish(topic: string, payload: JsonRpcPayload, opts: { ttl: number; tag: number; prompt?: boolean }, enc?: { type1?: { symKey: string; senderPublicKey: string }; link?: string }) {
+  private async publish(
+    topic: string,
+    payload: JsonRpcPayload,
+    opts: { ttl: number; tag: number; prompt?: boolean },
+    enc?: { type1?: { symKey: string; senderPublicKey: string }; link?: string },
+  ) {
     const symKey = enc?.type1?.symKey ?? this.keys.get(topic)
     if (!symKey) throw new WalletConnectError(1, `No key for topic ${topic}`)
     const link = enc?.link ?? this.linkFor(topic)
@@ -217,10 +255,13 @@ export class SignClient {
     const ttl = opts.expiry ? Math.max(o.ttl, opts.expiry - now()) : o.ttl
     const done = new Promise<R>((resolve, reject) => {
       const timeout = opts.timeout ?? this.timeout
-      const timer = timeout > 0 ? setTimeout(() => {
-        this.pending.delete(req.id)
-        reject(new WalletConnectError(8000, `${method} timed out`))
-      }, timeout) : undefined
+      const timer =
+        timeout > 0
+          ? setTimeout(() => {
+              this.pending.delete(req.id)
+              reject(new WalletConnectError(8000, `${method} timed out`))
+            }, timeout)
+          : undefined
       ;(timer as { unref?: () => void } | undefined)?.unref?.()
       this.pending.set(req.id, { resolve, reject, method, timer })
     })
@@ -235,7 +276,13 @@ export class SignClient {
     await this.publish(topic, formatResult(id, result), o ?? { ttl: 300, tag: 0 }, enc)
   }
 
-  private async sendError(id: number, topic: string, error: { code: number; message: string }, reject = false, enc?: { type1?: { symKey: string; senderPublicKey: string }; link?: string }) {
+  private async sendError(
+    id: number,
+    topic: string,
+    error: { code: number; message: string },
+    reject = false,
+    enc?: { type1?: { symKey: string; senderPublicKey: string }; link?: string },
+  ) {
     const method = this.received.get(id)?.method
     this.received.delete(id)
     const spec = method ? RPC_OPTS[method] : undefined
@@ -284,7 +331,9 @@ export class SignClient {
     }
     if (isRequest(payload)) {
       this.received.set(payload.id, { topic, method: payload.method })
-      await this.onRequest(topic, payload, { transportType, attestation, encryptedId: hashMessage(message) }).catch((e) => console.error('[qora/walletconnect]', e))
+      await this.onRequest(topic, payload, { transportType, attestation, encryptedId: hashMessage(message) }).catch((e) =>
+        console.error('[qora/walletconnect]', e),
+      )
     } else if (isResponse(payload)) {
       const p = this.pending.get(payload.id)
       if (!p) return
@@ -297,8 +346,12 @@ export class SignClient {
 
   private verifyContext(ctx: MessageCtx, metadata?: Metadata): Promise<VerifyContext> {
     return this.verify.context({
-      attestation: ctx.attestation, encryptedId: ctx.encryptedId, hash: ctx.encryptedId,
-      metadataUrl: metadata?.url, verifyUrl: metadata?.verifyUrl, linkMode: ctx.transportType === 'link_mode',
+      attestation: ctx.attestation,
+      encryptedId: ctx.encryptedId,
+      hash: ctx.encryptedId,
+      metadataUrl: metadata?.url,
+      verifyUrl: metadata?.verifyUrl,
+      linkMode: ctx.transportType === 'link_mode',
     })
   }
 
@@ -474,20 +527,34 @@ export class SignClient {
     const settled = new Promise<Session>((res, rej) => ((resolveS = res), (rejectS = rej)))
     settled.catch(() => {})
     const pairingTopic = topic
-    const { id, done } = await this.sendRequest<{ relay: unknown; responderPublicKey: string }>(pairingTopic, 'wc_sessionPropose', proposal, { timeout: FIVE_MIN * 1000 })
-    const ctx: ProposalCtx = { id, publicKey: self.publicKey, pairingTopic, required, optional, sessionProperties: p.sessionProperties, resolve: resolveS, reject: rejectS }
+    const { id, done } = await this.sendRequest<{ relay: unknown; responderPublicKey: string }>(pairingTopic, 'wc_sessionPropose', proposal, {
+      timeout: FIVE_MIN * 1000,
+    })
+    const ctx: ProposalCtx = {
+      id,
+      publicKey: self.publicKey,
+      pairingTopic,
+      required,
+      optional,
+      sessionProperties: p.sessionProperties,
+      resolve: resolveS,
+      reject: rejectS,
+    }
     this.proposalsById.set(id, ctx)
-    done.then(
-      async ({ responderPublicKey }) => {
-        const symKey = deriveSymKey(self.privateKey, responderPublicKey)
-        const sessionTopic = hashKey(symKey)
-        this.keys.set(sessionTopic, symKey)
-        this.proposalsByTopic.set(sessionTopic, ctx)
-        await this.persist()
-        await this.relay.subscribe(sessionTopic)
-      },
-      (e: Error) => rejectS(e),
-    ).catch((e: Error) => rejectS(e)).finally(() => this.proposalsById.delete(id))
+    done
+      .then(
+        async ({ responderPublicKey }) => {
+          const symKey = deriveSymKey(self.privateKey, responderPublicKey)
+          const sessionTopic = hashKey(symKey)
+          this.keys.set(sessionTopic, symKey)
+          this.proposalsByTopic.set(sessionTopic, ctx)
+          await this.persist()
+          await this.relay.subscribe(sessionTopic)
+        },
+        (e: Error) => rejectS(e),
+      )
+      .catch((e: Error) => rejectS(e))
+      .finally(() => this.proposalsById.delete(id))
     return { uri, topic: pairingTopic, approval: () => settled }
   }
 
@@ -505,7 +572,12 @@ export class SignClient {
     if (!getNamespaceChains(ns, nsKey).includes(p.chainId)) throw new WalletConnectError(SDK_ERRORS.UNSUPPORTED_CHAINS.code, `Chain ${p.chainId} not approved`)
     if (!ns.methods.includes(p.request.method)) throw new WalletConnectError(SDK_ERRORS.UNSUPPORTED_METHODS.code, `Method ${p.request.method} not approved`)
     const request = { method: p.request.method, params: p.request.params ?? [], ...(p.expiry ? { expiryTimestamp: p.expiry } : {}) }
-    const { done } = await this.sendRequest<T>(p.topic, 'wc_sessionRequest', { request, chainId: p.chainId }, { expiry: p.expiry, timeout: p.expiry ? (p.expiry - now()) * 1000 : this.timeout })
+    const { done } = await this.sendRequest<T>(
+      p.topic,
+      'wc_sessionRequest',
+      { request, chainId: p.chainId },
+      { expiry: p.expiry, timeout: p.expiry ? (p.expiry - now()) * 1000 : this.timeout },
+    )
     return done
   }
 
@@ -533,7 +605,13 @@ export class SignClient {
   async pair(p: { uri: string }): Promise<Pairing> {
     const parsed = parseUri(p.uri)
     if (parsed.expiryTimestamp && parsed.expiryTimestamp < now()) throw new WalletConnectError(1, 'Pairing URI expired')
-    const pairing: Pairing = { topic: parsed.topic, expiry: parsed.expiryTimestamp ?? now() + FIVE_MIN, relay: parsed.relay, active: false, methods: parsed.methods }
+    const pairing: Pairing = {
+      topic: parsed.topic,
+      expiry: parsed.expiryTimestamp ?? now() + FIVE_MIN,
+      relay: parsed.relay,
+      active: false,
+      methods: parsed.methods,
+    }
     this.keys.set(parsed.topic, parsed.symKey)
     this.pairings.set(parsed.topic, pairing)
     await this.persist()
@@ -636,7 +714,10 @@ export class SignClient {
    * With `walletUniversalLink` and Link Mode enabled on both sides, `uri` is a universal link
    * carrying the request (open it instead of showing a QR).
    */
-  async authenticate(params: AuthenticateParams, walletUniversalLink?: string): Promise<{ uri: string; response: () => Promise<{ auths?: Cacao[]; session?: Session }> }> {
+  async authenticate(
+    params: AuthenticateParams,
+    walletUniversalLink?: string,
+  ): Promise<{ uri: string; response: () => Promise<{ auths?: Cacao[]; session?: Session }> }> {
     if (!params.chains?.length) throw new WalletConnectError(1, 'authenticate: chains required')
     if (!params.domain || !params.nonce || !params.uri) throw new WalletConnectError(1, 'authenticate: domain, uri and nonce are required')
     const isLinkMode = !!walletUniversalLink && this.linkModeEnabled
@@ -667,9 +748,17 @@ export class SignClient {
     const ttl = Math.max(params.expiry ?? AUTH_TTL, AUTH_TTL)
     const request: SessionAuthenticateRequest = {
       authPayload: {
-        type: params.type ?? 'caip122', chains: params.chains, statement: params.statement ?? '', aud: params.uri, domain: params.domain,
-        version: '1', nonce: params.nonce, iat: new Date().toISOString(),
-        ...(params.exp ? { exp: params.exp } : {}), ...(params.nbf ? { nbf: params.nbf } : {}), ...(params.requestId ? { requestId: params.requestId } : {}),
+        type: params.type ?? 'caip122',
+        chains: params.chains,
+        statement: params.statement ?? '',
+        aud: params.uri,
+        domain: params.domain,
+        version: '1',
+        nonce: params.nonce,
+        iat: new Date().toISOString(),
+        ...(params.exp ? { exp: params.exp } : {}),
+        ...(params.nbf ? { nbf: params.nbf } : {}),
+        ...(params.requestId ? { requestId: params.requestId } : {}),
         resources,
       },
       requester: { publicKey: self.publicKey, metadata: this.metadata },
@@ -705,10 +794,22 @@ export class SignClient {
       if (granted.length) {
         this.keys.set(topic, sym)
         session = {
-          topic, pairingTopic, relay: { protocol: 'irn' }, expiry: now() + SEVEN_DAYS, acknowledged: true, controller: responder.publicKey,
-          namespaces, requiredNamespaces: {}, optionalNamespaces: {}, self: { publicKey: self.publicKey, metadata: this.metadata }, peer: responder,
+          topic,
+          pairingTopic,
+          relay: { protocol: 'irn' },
+          expiry: now() + SEVEN_DAYS,
+          acknowledged: true,
+          controller: responder.publicKey,
+          namespaces,
+          requiredNamespaces: {},
+          optionalNamespaces: {},
+          self: { publicKey: self.publicKey, metadata: this.metadata },
+          peer: responder,
           authentication: cacaos,
-          transportType: this.linkModeEnabled && responder.metadata.redirect?.linkMode && responder.metadata.redirect.universal && walletUniversalLink ? 'link_mode' : 'relay',
+          transportType:
+            this.linkModeEnabled && responder.metadata.redirect?.linkMode && responder.metadata.redirect.universal && walletUniversalLink
+              ? 'link_mode'
+              : 'relay',
         }
         this.sessions.set(topic, session)
         if (session.transportType === 'relay') await this.relay.subscribe(topic)
@@ -729,7 +830,11 @@ export class SignClient {
       this.pending.set(authReq.id, { resolve, reject, method: 'wc_sessionAuthenticate', timer })
     })
     authDone.then(
-      (r) => onAuth(r).then((v) => finish(() => resolveR(v)), (e) => finish(() => rejectR(e))),
+      (r) =>
+        onAuth(r).then(
+          (v) => finish(() => resolveR(v)),
+          (e) => finish(() => rejectR(e)),
+        ),
       (e: WalletConnectError) => {
         // Wallets without one-click auth reply WC_METHOD_UNSUPPORTED → wait for the fallback proposal.
         if (e.code === SDK_ERRORS.WC_METHOD_UNSUPPORTED.code && !isLinkMode) return
@@ -746,9 +851,14 @@ export class SignClient {
     const fallback = await this.connect({
       pairingTopic,
       selfKeyPair: self,
-      optionalNamespaces: { eip155: { chains: params.chains, methods: [...new Set(['personal_sign', ...methods])], events: ['chainChanged', 'accountsChanged'] } },
+      optionalNamespaces: {
+        eip155: { chains: params.chains, methods: [...new Set(['personal_sign', ...methods])], events: ['chainChanged', 'accountsChanged'] },
+      },
     })
-    fallback.approval().then((session) => finish(() => resolveR({ session })), (e) => finish(() => rejectR(e)))
+    fallback.approval().then(
+      (session) => finish(() => resolveR({ session })),
+      (e) => finish(() => rejectR(e)),
+    )
     return { uri: pairingUri, response: () => result }
   }
 
@@ -764,7 +874,10 @@ export class SignClient {
     for (const c of p.auths) {
       if (!(await verifyCacao({ cacao: c, call: this.opts.eip1271Call }))) {
         this.received.set(p.id, { topic: responseTopic, method: 'wc_sessionAuthenticate' })
-        await this.sendError(p.id, responseTopic, { code: SDK_ERRORS.SESSION_SETTLEMENT_FAILED.code, message: 'Signature verification failed' }, false, { type1: { symKey: sym, senderPublicKey: self.publicKey }, link })
+        await this.sendError(p.id, responseTopic, { code: SDK_ERRORS.SESSION_SETTLEMENT_FAILED.code, message: 'Signature verification failed' }, false, {
+          type1: { symKey: sym, senderPublicKey: self.publicKey },
+          link,
+        })
         throw new WalletConnectError(SDK_ERRORS.SESSION_SETTLEMENT_FAILED.code, 'Signature verification failed')
       }
     }
@@ -775,9 +888,19 @@ export class SignClient {
       this.keys.set(topic, sym)
       this.keys.set(`pk:${self.publicKey}`, self.privateKey)
       session = {
-        topic, pairingTopic: req.pairingTopic, relay: { protocol: 'irn' }, expiry: now() + SEVEN_DAYS, acknowledged: true, controller: self.publicKey,
-        namespaces, requiredNamespaces: {}, optionalNamespaces: {}, self: { publicKey: self.publicKey, metadata: this.metadata },
-        peer: { publicKey: receiver, metadata: req.requester.metadata }, authentication: p.auths, transportType: link ? 'link_mode' : 'relay',
+        topic,
+        pairingTopic: req.pairingTopic,
+        relay: { protocol: 'irn' },
+        expiry: now() + SEVEN_DAYS,
+        acknowledged: true,
+        controller: self.publicKey,
+        namespaces,
+        requiredNamespaces: {},
+        optionalNamespaces: {},
+        self: { publicKey: self.publicKey, metadata: this.metadata },
+        peer: { publicKey: receiver, metadata: req.requester.metadata },
+        authentication: p.auths,
+        transportType: link ? 'link_mode' : 'relay',
       }
       this.sessions.set(topic, session)
       if (!link) await this.relay.subscribe(topic)
@@ -786,7 +909,12 @@ export class SignClient {
     if (pairing) Object.assign(pairing, { active: true, expiry: now() + THIRTY_DAYS, peerMetadata: req.requester.metadata })
     await this.persist()
     this.received.set(p.id, { topic: responseTopic, method: 'wc_sessionAuthenticate' })
-    await this.sendResult(p.id, responseTopic, { cacaos: p.auths, responder: { publicKey: self.publicKey, metadata: this.metadata } }, { type1: { symKey: sym, senderPublicKey: self.publicKey }, link })
+    await this.sendResult(
+      p.id,
+      responseTopic,
+      { cacaos: p.auths, responder: { publicKey: self.publicKey, metadata: this.metadata } },
+      { type1: { symKey: sym, senderPublicKey: self.publicKey }, link },
+    )
     this.authRequests.delete(p.id)
     return { session }
   }
@@ -799,7 +927,8 @@ export class SignClient {
     const link = req.transportType === 'link_mode' && this.linkModeEnabled ? req.requester.metadata.redirect?.universal : undefined
     this.received.set(p.id, { topic: hashKey(req.requester.publicKey), method: 'wc_sessionAuthenticate' })
     await this.sendError(p.id, hashKey(req.requester.publicKey), p.reason ?? SDK_ERRORS.USER_REJECTED, true, {
-      type1: { symKey: deriveSymKey(eph.privateKey, req.requester.publicKey), senderPublicKey: eph.publicKey }, link,
+      type1: { symKey: deriveSymKey(eph.privateKey, req.requester.publicKey), senderPublicKey: eph.publicKey },
+      link,
     })
     this.authRequests.delete(p.id)
   }

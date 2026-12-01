@@ -1,8 +1,27 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  createConfig, createEmitter, createStorage, memoryStorage, mock, mainnet, sepolia, connect, disconnect, reconnect,
-  getAccount, switchChain, watchAccount, getBalance, readContract, custom, injected, createProviderStore,
-  signMessage, sendCalls, getCapabilities, UserRejectedRequestError,
+  createConfig,
+  createEmitter,
+  createStorage,
+  memoryStorage,
+  mock,
+  mainnet,
+  sepolia,
+  connect,
+  disconnect,
+  reconnect,
+  getAccount,
+  switchChain,
+  watchAccount,
+  getBalance,
+  readContract,
+  custom,
+  injected,
+  createProviderStore,
+  signMessage,
+  sendCalls,
+  getCapabilities,
+  UserRejectedRequestError,
 } from '@qora/core'
 import { encodeAbiParameters, parseAbi } from '@qora/utils'
 
@@ -101,13 +120,14 @@ describe('injected + EIP-6963', () => {
   it('discovers announced providers and connects', async () => {
     const target = new EventTarget()
     const provider = {
-      request: async ({ method }: { method: string }) =>
-        method === 'eth_chainId' ? '0xaa36a7' : method.endsWith('ccounts') ? [A.toLowerCase()] : null,
+      request: async ({ method }: { method: string }) => (method === 'eth_chainId' ? '0xaa36a7' : method.endsWith('ccounts') ? [A.toLowerCase()] : null),
       on() {},
       removeListener() {},
     }
     target.addEventListener('eip6963:requestProvider', () =>
-      target.dispatchEvent(Object.assign(new Event('eip6963:announceProvider'), { detail: { info: { uuid: '1', name: 'Test', icon: 'data:', rdns: 'io.test' }, provider } })),
+      target.dispatchEvent(
+        Object.assign(new Event('eip6963:announceProvider'), { detail: { info: { uuid: '1', name: 'Test', icon: 'data:', rdns: 'io.test' }, provider } }),
+      ),
     )
     ;(globalThis as any).window = Object.assign(target, { ethereum: provider })
     try {
@@ -138,7 +158,9 @@ describe('CCIP-Read (EIP-3668)', async () => {
   it('follows OffchainLookup through a gateway and calls back', async () => {
     const seen: string[] = []
     const config = createConfig({
-      chains: [mainnet], storage: null, multiInjectedProviderDiscovery: false,
+      chains: [mainnet],
+      storage: null,
+      multiInjectedProviderDiscovery: false,
       transports: {
         1: custom({
           async request({ method, params }: any) {
@@ -150,15 +172,28 @@ describe('CCIP-Read (EIP-3668)', async () => {
           },
         }),
       },
-      ccipRead: { request: async ({ sender, urls, data }) => (expect([sender, urls[0], data]).toEqual([SENDER, 'https://gw.test/{sender}/{data}.json', '0xdeadbeef']), '0xcafe') },
+      ccipRead: {
+        request: async ({ sender, urls, data }) => (
+          expect([sender, urls[0], data]).toEqual([SENDER, 'https://gw.test/{sender}/{data}.json', '0xdeadbeef']),
+          '0xcafe'
+        ),
+      },
     })
     expect(await call(config, { to: SENDER, data: '0xabcdef01' })).toBe('0x' + 'ff'.repeat(32))
     expect(seen).toEqual(['0xabcdef01', toFunctionSelector('cb(bytes,bytes)')])
   })
   it('rejects lookups whose sender is not the callee', async () => {
     const config = createConfig({
-      chains: [mainnet], storage: null, multiInjectedProviderDiscovery: false,
-      transports: { 1: custom({ async request() { throw new RpcError(3, 'reverted', lookup) } }) },
+      chains: [mainnet],
+      storage: null,
+      multiInjectedProviderDiscovery: false,
+      transports: {
+        1: custom({
+          async request() {
+            throw new RpcError(3, 'reverted', lookup)
+          },
+        }),
+      },
     })
     await expect(call(config, { to: '0x0000000000000000000000000000000000000001', data: '0x01' })).rejects.toThrow(/does not match/)
   })

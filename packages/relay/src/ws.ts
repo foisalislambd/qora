@@ -21,10 +21,10 @@ export function acceptWebSocket(req: IncomingMessage, socket: Duplex, head: Buff
     socket.end('HTTP/1.1 400 Bad Request\r\n\r\n')
     return null
   }
-  const accept = createHash('sha1').update(key + GUID).digest('base64')
-  socket.write(
-    'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' + `Sec-WebSocket-Accept: ${accept}\r\n\r\n`,
-  )
+  const accept = createHash('sha1')
+    .update(key + GUID)
+    .digest('base64')
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' + `Sec-WebSocket-Accept: ${accept}\r\n\r\n`)
   let open = true
   let buf: Buffer = head.length ? Buffer.from(head) : Buffer.alloc(0)
   let fragments: Buffer[] = []

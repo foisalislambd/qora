@@ -7,7 +7,9 @@ export class Metrics {
     const c = { help, values: new Map<string, number>() }
     this.counters.set(name, c)
     return (labels: Record<string, string> = {}, by = 1) => {
-      const key = Object.entries(labels).map(([k, v]) => `${k}="${v.replace(/"/g, '\\"')}"`).join(',')
+      const key = Object.entries(labels)
+        .map(([k, v]) => `${k}="${v.replace(/"/g, '\\"')}"`)
+        .join(',')
       c.values.set(key, (c.values.get(key) ?? 0) + by)
     }
   }

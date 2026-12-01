@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CoinbaseSmartWalletProvider, coinbaseWallet, decryptContent, deriveAesKey, encryptContent, exportKeyHex, generateEcdhKeyPair, importKeyHex,
-  type RPCRequestMessage, type RPCResponseMessage, type SmartWalletCommunicator,
+  CoinbaseSmartWalletProvider,
+  coinbaseWallet,
+  decryptContent,
+  deriveAesKey,
+  encryptContent,
+  exportKeyHex,
+  generateEcdhKeyPair,
+  importKeyHex,
+  type RPCRequestMessage,
+  type RPCResponseMessage,
+  type SmartWalletCommunicator,
 } from '@qora/connectors'
 import { createConfig, connect, getAccount, signMessage, switchChain, mainnet, base, disconnect } from '@qora/core'
 
@@ -18,7 +27,10 @@ async function fakeKeysPopup(opts: { reject?: boolean } = {}) {
     close: () => {},
     async request(m: RPCRequestMessage): Promise<RPCResponseMessage> {
       secret ??= await deriveAesKey(wallet.privateKey, await importKeyHex('public', m.sender))
-      const data = { chains: { 1: 'https://rpc.example/1', 8453: 'https://rpc.example/8453' }, capabilities: { '0x2105': { atomicBatch: { supported: true } } } }
+      const data = {
+        chains: { 1: 'https://rpc.example/1', 8453: 'https://rpc.example/8453' },
+        capabilities: { '0x2105': { atomicBatch: { supported: true } } },
+      }
       if ('handshake' in m.content) {
         seen.push(`handshake:${m.content.handshake.method}:${m.content.handshake.params.appName}`)
         if (opts.reject) return { requestId: m.id, sender: walletPub, content: { failure: { code: 4001, message: 'User rejected' } } }
@@ -71,7 +83,12 @@ describe('Coinbase Smart Wallet (SCW popup protocol)', () => {
 
   it('works as a qora connector through core actions', async () => {
     const { comm } = await fakeKeysPopup()
-    const config = createConfig({ chains: [mainnet, base], connectors: [coinbaseWallet({ appName: 'qora', preference: 'smartWalletOnly', communicator: comm })], storage: null, multiInjectedProviderDiscovery: false })
+    const config = createConfig({
+      chains: [mainnet, base],
+      connectors: [coinbaseWallet({ appName: 'qora', preference: 'smartWalletOnly', communicator: comm })],
+      storage: null,
+      multiInjectedProviderDiscovery: false,
+    })
     const c = config.connectors[0]!
     expect(c.type).toBe('coinbaseWallet')
     expect(c.installed).toBe(false)

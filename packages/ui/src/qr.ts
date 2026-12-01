@@ -205,14 +205,29 @@ export function createQr(text: string, opts: { ecc?: Ecc; minVersion?: number } 
       for (let x = 0; x < size; x++) {
         let inv: boolean
         switch (mask) {
-          case 0: inv = (x + y) % 2 === 0; break
-          case 1: inv = y % 2 === 0; break
-          case 2: inv = x % 3 === 0; break
-          case 3: inv = (x + y) % 3 === 0; break
-          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break
-          case 5: inv = ((x * y) % 2) + ((x * y) % 3) === 0; break
-          case 6: inv = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0; break
-          default: inv = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0
+          case 0:
+            inv = (x + y) % 2 === 0
+            break
+          case 1:
+            inv = y % 2 === 0
+            break
+          case 2:
+            inv = x % 3 === 0
+            break
+          case 3:
+            inv = (x + y) % 3 === 0
+            break
+          case 4:
+            inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0
+            break
+          case 5:
+            inv = ((x * y) % 2) + ((x * y) % 3) === 0
+            break
+          case 6:
+            inv = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0
+            break
+          default:
+            inv = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0
         }
         if (!fn[y]![x] && inv) m[y]![x] = !m[y]![x]
       }
@@ -318,8 +333,6 @@ export function qrSvg(text: string, o: QrSvgOptions = {}): string {
       d += o.dots && !isFinder(x, y) ? `M${X + 0.5},${Y + 0.1}a.4.4 0 1 1 0 .8a.4.4 0 1 1 0-.8z` : `M${X},${Y}h1v1h-1z`
     }
   const bg = o.background ? `<rect width="${dim}" height="${dim}" fill="${o.background}"/>` : ''
-  const img = o.image
-    ? `<image href="${o.image.replace(/"/g, '&quot;')}" x="${h0 + margin}" y="${h0 + margin}" width="${hole}" height="${hole}"/>`
-    : ''
+  const img = o.image ? `<image href="${o.image.replace(/"/g, '&quot;')}" x="${h0 + margin}" y="${h0 + margin}" width="${hole}" height="${hole}"/>` : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="QR code">${bg}<path fill="${fg}" d="${d}"/>${img}</svg>`
 }

@@ -43,12 +43,23 @@ export function verifyAuthorization(p: { authorization: SignedAuthorization; add
 
 /** RLP-ready tuple list for a type-4 transaction's `authorization_list`. */
 export const toRlpAuthorizationList = (list: SignedAuthorization[]) =>
-  list.map((a) => [intToRlpBytes(a.chainId), a.address, intToRlpBytes(a.nonce), intToRlpBytes(a.yParity), intToRlpBytes(hexToBigInt(a.r)), intToRlpBytes(hexToBigInt(a.s))])
+  list.map((a) => [
+    intToRlpBytes(a.chainId),
+    a.address,
+    intToRlpBytes(a.nonce),
+    intToRlpBytes(a.yParity),
+    intToRlpBytes(hexToBigInt(a.r)),
+    intToRlpBytes(hexToBigInt(a.s)),
+  ])
 
 /** JSON-RPC shape (`eth_sendTransaction` / bundlers): hex quantities. */
 export const formatAuthorization = (a: SignedAuthorization) => ({
-  chainId: `0x${a.chainId.toString(16)}`, address: a.address, nonce: `0x${BigInt(a.nonce).toString(16)}`,
-  yParity: `0x${a.yParity.toString(16)}`, r: a.r, s: a.s,
+  chainId: `0x${a.chainId.toString(16)}`,
+  address: a.address,
+  nonce: `0x${BigInt(a.nonce).toString(16)}`,
+  yParity: `0x${a.yParity.toString(16)}`,
+  r: a.r,
+  s: a.s,
 })
 
 /** Returns the delegate if `code` is an EIP-7702 delegation designator, else null. */
@@ -58,4 +69,3 @@ export function getDelegation(code: Hex | undefined | null): Address | null {
 }
 
 export const isDelegated = (code: Hex | undefined | null): boolean => getDelegation(code) !== null
-

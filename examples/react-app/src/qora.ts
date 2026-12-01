@@ -20,7 +20,7 @@ export const config = createConfig({
 export const qora = createQora({
   config,
   themeMode: 'auto',
-  locale: (navigator.language.startsWith('bn') ? 'bn' : 'en'),
+  locale: navigator.language.startsWith('bn') ? 'bn' : 'en',
   featuredWalletIds: ['metamask', 'trust', 'rainbow', 'coinbase'],
   themeVariables: { '--qora-accent': '#5b5bf7' },
 })

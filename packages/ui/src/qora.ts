@@ -1,6 +1,4 @@
-import {
-  type Config, disconnect, getAccount, getBalance, getEnsAvatar, getEnsName, switchChain, watchAccount,
-} from '@qora/core'
+import { type Config, disconnect, getAccount, getBalance, getEnsAvatar, getEnsName, switchChain, watchAccount } from '@qora/core'
 import { formatUnits, shortenAddress } from '@qora/utils'
 import { type Controller, type ControllerOptions, type View, type WalletOption, createController, deepLink, isMobile } from './headless.js'
 import { type Locale, type Messages, getMessages } from './i18n.js'
@@ -248,7 +246,9 @@ export function defineElements() {
           const list = this.query ? all.filter((w) => w.name.toLowerCase().includes(this.query.toLowerCase())) : all
           const item = (w: WalletOption) =>
             `<button class="w" data-a="wallet" data-id="${esc(w.id)}">${walletIcon(w.name, w.icon, w.color)}<span class="n">${esc(w.name)}</span>${w.recent ? `<span class="tg">${esc(m.recent)}</span>` : w.installed ? `<span class="tg g">${esc(m.installed)}</span>` : ''}</button>`
-          body = header(m.connectWallet) + `<div class="bd">${all.length > 6 ? `<input class="sr" placeholder="${esc(m.searchWallets)}" value="${esc(this.query)}" aria-label="${esc(m.searchWallets)}"/>` : ''}<div class="wl" role="list">${list.map(item).join('') || `<p class="mu">${esc(m.noWallets)}</p>`}</div></div>`
+          body =
+            header(m.connectWallet) +
+            `<div class="bd">${all.length > 6 ? `<input class="sr" placeholder="${esc(m.searchWallets)}" value="${esc(this.query)}" aria-label="${esc(m.searchWallets)}"/>` : ''}<div class="wl" role="list">${list.map(item).join('') || `<p class="mu">${esc(m.noWallets)}</p>`}</div></div>`
           break
         }
         case 'qr': {
@@ -262,18 +262,24 @@ export function defineElements() {
         }
         case 'connecting': {
           const w = s.wallet!
-          body = header(w.name, true) + `<div class="bd"><div class="c"><span class="bw">${walletIcon(w.name, w.icon, w.color, 'ic big')}<span class="ring"></span></span><p><b>${esc(m.connecting)}</b></p><p class="mu">${esc(m.confirmInWallet)}</p></div></div>`
+          body =
+            header(w.name, true) +
+            `<div class="bd"><div class="c"><span class="bw">${walletIcon(w.name, w.icon, w.color, 'ic big')}<span class="ring"></span></span><p><b>${esc(m.connecting)}</b></p><p class="mu">${esc(m.confirmInWallet)}</p></div></div>`
           break
         }
         case 'error': {
           const w = s.wallet
-          body = header(w?.name ?? m.connectWallet, true) + `<div class="bd"><div class="c">${w ? walletIcon(w.name, w.icon, w.color, 'ic big') : ''}<p class="er">${esc(s.rejected ? m.requestRejected : s.error)}</p><button class="bt p" data-a="retry">${esc(m.retry)}</button></div></div>`
+          body =
+            header(w?.name ?? m.connectWallet, true) +
+            `<div class="bd"><div class="c">${w ? walletIcon(w.name, w.icon, w.color, 'ic big') : ''}<p class="er">${esc(s.rejected ? m.requestRejected : s.error)}</p><button class="bt p" data-a="retry">${esc(m.retry)}</button></div></div>`
           break
         }
         case 'get-wallet': {
           const e = s.wallet?.entry
           const links = Object.entries(e?.downloads ?? {}).map(([k, v]) => `<a class="bt" href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>`)
-          body = header(m.getWallet, true) + `<div class="bd"><div class="c"><div class="row">${links.join('') || (e?.homepage ? `<a class="bt" href="${esc(e.homepage)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : '')}</div></div></div>`
+          body =
+            header(m.getWallet, true) +
+            `<div class="bd"><div class="c"><div class="row">${links.join('') || (e?.homepage ? `<a class="bt" href="${esc(e.homepage)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : '')}</div></div></div>`
           break
         }
         case 'account': {
@@ -293,14 +299,17 @@ export function defineElements() {
         }
         case 'chains': {
           const id = acct.chainId ?? q.config.getState().chainId
-          body = header(m.switchNetwork, true) + `<div class="bd"><div class="wl">${q.config.chains.map((c) => `<button class="ch ${c.id === id ? 'on' : ''}" data-a="chain" data-id="${c.id}">${walletIcon(c.name, c.iconUrl, '#888')}<span class="n">${esc(c.name)}</span>${c.id === id ? '<span class="dot"></span>' : ''}</button>`).join('')}</div></div>`
+          body =
+            header(m.switchNetwork, true) +
+            `<div class="bd"><div class="wl">${q.config.chains.map((c) => `<button class="ch ${c.id === id ? 'on' : ''}" data-a="chain" data-id="${c.id}">${walletIcon(c.name, c.iconUrl, '#888')}<span class="n">${esc(c.name)}</span>${c.id === id ? '<span class="dot"></span>' : ''}</button>`).join('')}</div></div>`
           break
         }
       }
       const legal = q.options.termsUrl || q.options.privacyUrl
-      const foot = legal && s.view === 'wallets'
-        ? `<div class="foot">${q.options.termsUrl ? `<a href="${esc(q.options.termsUrl)}" target="_blank" rel="noopener">Terms</a>` : ''}${q.options.termsUrl && q.options.privacyUrl ? ' · ' : ''}${q.options.privacyUrl ? `<a href="${esc(q.options.privacyUrl)}" target="_blank" rel="noopener">Privacy</a>` : ''}</div>`
-        : ''
+      const foot =
+        legal && s.view === 'wallets'
+          ? `<div class="foot">${q.options.termsUrl ? `<a href="${esc(q.options.termsUrl)}" target="_blank" rel="noopener">Terms</a>` : ''}${q.options.termsUrl && q.options.privacyUrl ? ' · ' : ''}${q.options.privacyUrl ? `<a href="${esc(q.options.privacyUrl)}" target="_blank" rel="noopener">Privacy</a>` : ''}</div>`
+          : ''
       const sel = keepFocus ? (this.root.activeElement as HTMLInputElement | null)?.selectionStart : null
       this.root.innerHTML = `<style>${css}</style><div class="ov"><div class="md" role="dialog" aria-modal="true" aria-label="${esc(m.connectWallet)}">${body}${foot}</div></div>`
       if (keepFocus) {

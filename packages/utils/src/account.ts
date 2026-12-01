@@ -58,4 +58,3 @@ export function privateKeyToAccount(privateKey: Hex): LocalAccount {
     },
   }
 }
-

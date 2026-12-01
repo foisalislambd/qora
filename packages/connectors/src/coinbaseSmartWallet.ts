@@ -56,7 +56,13 @@ export async function exportKeyHex(type: 'public' | 'private', key: CryptoKey): 
   return toHex(new Uint8Array(await subtle().exportKey(type === 'public' ? 'spki' : 'pkcs8', key)))
 }
 export async function importKeyHex(type: 'public' | 'private', hex: string): Promise<CryptoKey> {
-  return subtle().importKey(type === 'public' ? 'spki' : 'pkcs8', fromHex(hex), { name: 'ECDH', namedCurve: 'P-256' }, true, type === 'private' ? ['deriveKey'] : [])
+  return subtle().importKey(
+    type === 'public' ? 'spki' : 'pkcs8',
+    fromHex(hex),
+    { name: 'ECDH', namedCurve: 'P-256' },
+    true,
+    type === 'private' ? ['deriveKey'] : [],
+  )
 }
 export const generateEcdhKeyPair = () => subtle().generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']) as Promise<CryptoKeyPair>
 export const deriveAesKey = (own: CryptoKey, peer: CryptoKey) =>
@@ -121,9 +127,15 @@ export class PopupCommunicator implements SmartWalletCommunicator {
     const loaded = this.on<{ id: string }>((m) => m?.event === 'PopupLoaded')
     this.popup = window.open(u, `wallet_${uuid()}`, `width=${w}, height=${h}, left=${left}, top=${top}`)
     if (!this.popup) throw new RpcError(4001, 'Popup was blocked — allow popups and try again')
-    this.on((m) => m?.event === 'PopupUnload').then(() => this.close(), () => {})
+    this.on((m) => m?.event === 'PopupUnload').then(
+      () => this.close(),
+      () => {},
+    )
     const msg = await loaded
-    this.post({ requestId: msg.id, data: { version: PROTOCOL_VERSION, metadata: this.opts.metadata, preference: this.opts.preference, location: location.toString() } })
+    this.post({
+      requestId: msg.id,
+      data: { version: PROTOCOL_VERSION, metadata: this.opts.metadata, preference: this.opts.preference, location: location.toString() },
+    })
   }
 
   private post(m: unknown) {
@@ -169,9 +181,22 @@ export interface SmartWalletProviderOptions {
 }
 
 const POPUP_METHODS = new Set([
-  'eth_ecRecover', 'personal_sign', 'wallet_sign', 'personal_ecRecover', 'eth_signTransaction', 'eth_sendTransaction',
-  'eth_signTypedData_v1', 'eth_signTypedData_v3', 'eth_signTypedData_v4', 'eth_signTypedData', 'wallet_addEthereumChain',
-  'wallet_watchAsset', 'wallet_sendCalls', 'wallet_showCallsStatus', 'wallet_grantPermissions', 'wallet_connect',
+  'eth_ecRecover',
+  'personal_sign',
+  'wallet_sign',
+  'personal_ecRecover',
+  'eth_signTransaction',
+  'eth_sendTransaction',
+  'eth_signTypedData_v1',
+  'eth_signTypedData_v3',
+  'eth_signTypedData_v4',
+  'eth_signTypedData',
+  'wallet_addEthereumChain',
+  'wallet_watchAsset',
+  'wallet_sendCalls',
+  'wallet_showCallsStatus',
+  'wallet_grantPermissions',
+  'wallet_connect',
 ])
 
 /** EIP-1193 provider for Coinbase Smart Wallet. */
@@ -238,7 +263,9 @@ export class CoinbaseSmartWalletProvider {
     return { id: uuid(), sender: await exportKeyHex('public', (await this.keys()).publicKey), content, timestamp: new Date() }
   }
 
-  private async decrypt(res: RPCResponseMessage): Promise<{ result: { value: Json } | { error: { code: number; message: string; data?: unknown } }; data?: Json }> {
+  private async decrypt(
+    res: RPCResponseMessage,
+  ): Promise<{ result: { value: Json } | { error: { code: number; message: string; data?: unknown } }; data?: Json }> {
     if ('failure' in res.content) throw new RpcError(res.content.failure.code ?? 4001, res.content.failure.message)
     const key = await this.sharedSecret()
     if (!key) throw new RpcError(4100, 'Invalid session')
@@ -332,7 +359,11 @@ export class CoinbaseSmartWalletProvider {
         if (POPUP_METHODS.has(method)) return this.popup({ method, params })
         const url = this.chain.rpcUrl ?? this.opts.rpcMap?.[this.chain.id]
         if (!url) throw new RpcError(-32603, `No RPC URL for chain ${this.chain.id}`)
-        const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: Date.now(), jsonrpc: '2.0', method, params: params ?? [] }) })
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: Date.now(), jsonrpc: '2.0', method, params: params ?? [] }),
+        })
         const j = (await res.json()) as { result?: unknown; error?: { code: number; message: string } }
         if (j.error) throw new RpcError(j.error.code, j.error.message)
         return j.result

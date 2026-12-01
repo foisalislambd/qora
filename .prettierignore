@@ -1,0 +1,11 @@
+dist
+node_modules
+pnpm-lock.yaml
+packages/utils/src/ensip15/data.ts
+packages/registry/wallets.json
+*.md
+coverage
+*.yml
+*.yaml
+examples/*/dist
+.changeset

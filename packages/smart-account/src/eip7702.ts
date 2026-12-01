@@ -1,6 +1,17 @@
 import {
-  type Address, type Hex, type Transport, type SignedAuthorization, type LocalAccount,
-  keccak256, concat, toRlp, intToRlpBytes, toRlpAuthorizationList, hexToBigInt, getDelegation, hexToBytes,
+  type Address,
+  type Hex,
+  type Transport,
+  type SignedAuthorization,
+  type LocalAccount,
+  keccak256,
+  concat,
+  toRlp,
+  intToRlpBytes,
+  toRlpAuthorizationList,
+  hexToBigInt,
+  getDelegation,
+  hexToBytes,
 } from '@qora/utils'
 
 /** Read the current EIP-7702 delegate of an EOA (null = plain EOA). */
@@ -12,7 +23,14 @@ export async function getDelegate(client: Transport, address: Address): Promise<
  * Fill an authorization's nonce/chainId from the chain. If the authority also sends the
  * transaction (`executor: 'self'`) the nonce is account nonce + 1 (the tx consumes one first).
  */
-export async function prepareAuthorization(p: { client: Transport; authority: Address; contractAddress: Address; chainId?: number; nonce?: bigint; executor?: 'self' }) {
+export async function prepareAuthorization(p: {
+  client: Transport
+  authority: Address
+  contractAddress: Address
+  chainId?: number
+  nonce?: bigint
+  executor?: 'self'
+}) {
   const [chainIdHex, nonceHex] = await Promise.all([
     p.chainId !== undefined ? null : p.client.request<Hex>({ method: 'eth_chainId', params: [] }),
     p.nonce !== undefined ? null : p.client.request<Hex>({ method: 'eth_getTransactionCount', params: [p.authority, 'pending'] }),
@@ -38,7 +56,14 @@ const n = intToRlpBytes
 
 function fields(tx: TransactionEip7702) {
   return [
-    n(tx.chainId), n(tx.nonce), n(tx.maxPriorityFeePerGas), n(tx.maxFeePerGas), n(tx.gas), tx.to, n(tx.value ?? 0n), tx.data ?? '0x',
+    n(tx.chainId),
+    n(tx.nonce),
+    n(tx.maxPriorityFeePerGas),
+    n(tx.maxFeePerGas),
+    n(tx.gas),
+    tx.to,
+    n(tx.value ?? 0n),
+    tx.data ?? '0x',
     (tx.accessList ?? []).map((a) => [a.address, a.storageKeys]),
     toRlpAuthorizationList(tx.authorizationList),
   ]

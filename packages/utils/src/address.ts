@@ -28,8 +28,7 @@ export function isAddress(address: unknown, { strict = true }: { strict?: boolea
 
 export const isAddressEqual = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 
-export const shortenAddress = (a: string, chars = 4): string =>
-  a.length <= 2 + chars * 2 ? a : `${a.slice(0, 2 + chars)}…${a.slice(-chars)}`
+export const shortenAddress = (a: string, chars = 4): string => (a.length <= 2 + chars * 2 ? a : `${a.slice(0, 2 + chars)}…${a.slice(-chars)}`)
 
 export const zeroAddress = '0x0000000000000000000000000000000000000000' as Address
 export type { Hex }

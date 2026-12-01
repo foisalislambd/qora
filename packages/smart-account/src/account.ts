@@ -1,6 +1,15 @@
 import {
-  type Address, type Hex, type Transport, type TypedData, type LocalAccount, type SignedAuthorization,
-  encodeFunctionData, decodeFunctionResult, parseAbi, getDelegation, QoraError,
+  type Address,
+  type Hex,
+  type Transport,
+  type TypedData,
+  type LocalAccount,
+  type SignedAuthorization,
+  encodeFunctionData,
+  decodeFunctionResult,
+  parseAbi,
+  getDelegation,
+  QoraError,
 } from '@qora/utils'
 import { type EntryPointVersion, type UserOperation, ENTRY_POINTS, getUserOperationHash, getUserOperationTypedData } from './userop.js'
 
@@ -38,7 +47,8 @@ export interface SmartAccount {
   signUserOperation(op: UserOperation, chainId: number): Promise<Hex>
 }
 
-const DUMMY_ECDSA = '0xfffffffffffffffffffffffffffffff0000000000000000000000000000000007aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1c' as Hex
+const DUMMY_ECDSA =
+  '0xfffffffffffffffffffffffffffffff0000000000000000000000000000000007aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1c' as Hex
 
 const entryPointAbi = parseAbi(['function getNonce(address sender, uint192 key) view returns (uint256)'])
 
@@ -68,7 +78,14 @@ const simpleAccountAbi = parseAbi([
 ])
 
 /** eth-infinitism `SimpleAccount` v0.7: single ECDSA owner, counterfactual CREATE2 address from the factory. */
-export async function toSimpleSmartAccount(p: { client: Transport; owner: Owner; salt?: bigint; factory?: Address; address?: Address; entryPoint?: Address }): Promise<SmartAccount> {
+export async function toSimpleSmartAccount(p: {
+  client: Transport
+  owner: Owner
+  salt?: bigint
+  factory?: Address
+  address?: Address
+  entryPoint?: Address
+}): Promise<SmartAccount> {
   const factory = p.factory ?? SIMPLE_ACCOUNT_FACTORY_V07
   const salt = p.salt ?? 0n
   const entryPoint = p.entryPoint ?? ENTRY_POINTS['0.7']
@@ -76,12 +93,16 @@ export async function toSimpleSmartAccount(p: { client: Transport; owner: Owner;
   const address =
     p.address ??
     (decodeFunctionResult({
-      abi: simpleFactoryAbi, functionName: 'getAddress',
+      abi: simpleFactoryAbi,
+      functionName: 'getAddress',
       data: await ethCall(p.client, factory, encodeFunctionData({ abi: simpleFactoryAbi, functionName: 'getAddress', args: [p.owner.address, salt] })),
     }) as Address)
   let deployed = false
   const account: SmartAccount = {
-    address, client: p.client, owner: p.owner, entryPoint: { address: entryPoint, version: '0.7' },
+    address,
+    client: p.client,
+    owner: p.owner,
+    entryPoint: { address: entryPoint, version: '0.7' },
     getNonce: (key) => readNonce(p.client, entryPoint, address, key),
     async isDeployed() {
       if (deployed) return true
@@ -97,7 +118,8 @@ export async function toSimpleSmartAccount(p: { client: Transport; owner: Owner;
         return encodeFunctionData({ abi: simpleAccountAbi, functionName: 'execute', args: [c.to, c.value ?? 0n, c.data ?? '0x'] })
       }
       return encodeFunctionData({
-        abi: simpleAccountAbi, functionName: 'executeBatch',
+        abi: simpleAccountAbi,
+        functionName: 'executeBatch',
         args: [calls.map((c) => c.to), calls.map((c) => c.value ?? 0n), calls.map((c) => c.data ?? '0x')],
       })
     },
@@ -126,13 +148,22 @@ const simple7702Abi = parseAbi([
  * The owner's EOA *is* the smart account: it delegates its code to `Simple7702Account` via an EIP-7702 authorization
  * that is attached to the first user operation (`eip7702Auth`). Requires a raw-hash/typed-data capable owner.
  */
-export async function toSimple7702SmartAccount(p: { client: Transport; owner: Owner; entryPointVersion?: '0.8' | '0.9'; implementation?: Address }): Promise<SmartAccount> {
+export async function toSimple7702SmartAccount(p: {
+  client: Transport
+  owner: Owner
+  entryPointVersion?: '0.8' | '0.9'
+  implementation?: Address
+}): Promise<SmartAccount> {
   const version = p.entryPointVersion ?? '0.8'
   const entryPoint = ENTRY_POINTS[version]
   const delegate = p.implementation ?? (version === '0.9' ? SIMPLE_7702_ACCOUNT_V09 : SIMPLE_7702_ACCOUNT_V08)
   const address = p.owner.address
   const account: SmartAccount = {
-    address, client: p.client, owner: p.owner, delegate, entryPoint: { address: entryPoint, version },
+    address,
+    client: p.client,
+    owner: p.owner,
+    delegate,
+    entryPoint: { address: entryPoint, version },
     getNonce: (key) => readNonce(p.client, entryPoint, address, key),
     async isDeployed() {
       return getDelegation(await getCode(p.client, address))?.toLowerCase() === delegate.toLowerCase()
@@ -145,7 +176,11 @@ export async function toSimple7702SmartAccount(p: { client: Transport; owner: Ow
         const c = calls[0]!
         return encodeFunctionData({ abi: simple7702Abi, functionName: 'execute', args: [c.to, c.value ?? 0n, c.data ?? '0x'] })
       }
-      return encodeFunctionData({ abi: simple7702Abi, functionName: 'executeBatch', args: [calls.map((c) => ({ target: c.to, value: c.value ?? 0n, data: c.data ?? '0x' }))] })
+      return encodeFunctionData({
+        abi: simple7702Abi,
+        functionName: 'executeBatch',
+        args: [calls.map((c) => ({ target: c.to, value: c.value ?? 0n, data: c.data ?? '0x' }))],
+      })
     },
     getStubSignature: () => DUMMY_ECDSA,
     async signUserOperation(op, chainId) {
@@ -178,8 +213,14 @@ export function providerOwner(provider: { request(a: { method: string; params?: 
 
 function domainTypes(d: Record<string, unknown>) {
   return [
-    ['name', 'string'], ['version', 'string'], ['chainId', 'uint256'], ['verifyingContract', 'address'], ['salt', 'bytes32'],
-  ].filter(([n]) => d[n!] !== undefined).map(([name, type]) => ({ name: name!, type: type! }))
+    ['name', 'string'],
+    ['version', 'string'],
+    ['chainId', 'uint256'],
+    ['verifyingContract', 'address'],
+    ['salt', 'bytes32'],
+  ]
+    .filter(([n]) => d[n!] !== undefined)
+    .map(([name, type]) => ({ name: name!, type: type! }))
 }
 const bytesHex = (b: Uint8Array) => `0x${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}` as Hex
 const numberToHexUtf8 = (s: string) => bytesHex(new TextEncoder().encode(s))
@@ -190,4 +231,3 @@ export const localOwner = (a: LocalAccount): Owner => a
 export class SmartAccountError extends QoraError {
   override name = 'SmartAccountError'
 }
-

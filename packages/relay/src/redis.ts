@@ -31,7 +31,8 @@ export class RedisConnection {
         s.off('error', reject)
         s.on('error', (e) => this.failAll(e))
         try {
-          if (u.password) await this.raw(u.username ? ['AUTH', decodeURIComponent(u.username), decodeURIComponent(u.password)] : ['AUTH', decodeURIComponent(u.password)])
+          if (u.password)
+            await this.raw(u.username ? ['AUTH', decodeURIComponent(u.username), decodeURIComponent(u.password)] : ['AUTH', decodeURIComponent(u.password)])
           const db = u.pathname.replace('/', '')
           if (db) await this.raw(['SELECT', db])
           resolve()
@@ -83,7 +84,7 @@ export class RedisConnection {
   /** Send several commands in one write; resolves with all replies. */
   async pipeline(cmds: (string | number)[][]): Promise<any[]> {
     await this.ready
-    const ps = cmds.map((c) => new Promise<Reply>((resolve, reject) => this.queue.push({ resolve, reject })))
+    const ps = cmds.map(() => new Promise<Reply>((resolve, reject) => this.queue.push({ resolve, reject })))
     this.socket.write(Buffer.concat(cmds.map(encode)))
     return Promise.all(ps)
   }
@@ -202,7 +203,10 @@ export class RedisStorage implements RelayStorage {
 
   async getMessages(topic: string) {
     const box = `${this.p}:box:${topic}`
-    const [, ids] = await this.r.pipeline([['ZREMRANGEBYSCORE', box, '-inf', Date.now()], ['ZRANGE', box, 0, -1]])
+    const [, ids] = await this.r.pipeline([
+      ['ZREMRANGEBYSCORE', box, '-inf', Date.now()],
+      ['ZRANGE', box, 0, -1],
+    ])
     if (!ids?.length) return []
     const bodies: (string | null)[] = await this.r.cmd('MGET', ...ids.map((id: string) => `${this.p}:msg:${id}`))
     return bodies.filter((b): b is string => !!b).map((b) => JSON.parse(b) as StoredMessage)

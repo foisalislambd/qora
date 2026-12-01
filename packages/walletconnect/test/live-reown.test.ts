@@ -30,19 +30,31 @@ describe.skipIf(!projectId)('live: qora dApp ↔ qora wallet over the Reown rela
     const wallet = await SignClient.init({ projectId, relayUrl, metadata: meta('wallet'), storage: memoryKV() })
     try {
       wallet.on('session_proposal', ({ id }) =>
-        wallet.approve({ id, namespaces: { eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${account}`], methods: ['personal_sign'], events: ['chainChanged', 'accountsChanged'] } } }))
+        wallet.approve({
+          id,
+          namespaces: {
+            eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${account}`], methods: ['personal_sign'], events: ['chainChanged', 'accountsChanged'] },
+          },
+        }),
+      )
       wallet.on('session_request', ({ id, topic, params }) => {
         const [msg] = params.request.params as [`0x${string}`]
         return wallet.respond({ topic, response: { id, result: personalSign(priv, msg) } })
       })
       const t0 = Date.now()
-      const { uri, approval } = await dapp.connect({ requiredNamespaces: { eip155: { chains: ['eip155:1'], methods: ['personal_sign'], events: ['chainChanged', 'accountsChanged'] } } })
+      const { uri, approval } = await dapp.connect({
+        requiredNamespaces: { eip155: { chains: ['eip155:1'], methods: ['personal_sign'], events: ['chainChanged', 'accountsChanged'] } },
+      })
       await wallet.pair({ uri: uri! })
       const session = await approval()
       const tSettle = Date.now() - t0
       expect(session.namespaces.eip155!.accounts[0]).toBe(`eip155:1:${account}`)
       const message = `qora live test ${new Date().toISOString()}`
-      const signature = await dapp.request<`0x${string}`>({ topic: session.topic, chainId: 'eip155:1', request: { method: 'personal_sign', params: [stringToHex(message), account] } })
+      const signature = await dapp.request<`0x${string}`>({
+        topic: session.topic,
+        chainId: 'eip155:1',
+        request: { method: 'personal_sign', params: [stringToHex(message), account] },
+      })
       expect(verifyMessage({ address: account, message, signature })).toBe(true)
       await dapp.ping({ topic: session.topic })
       await dapp.disconnect({ topic: session.topic })
@@ -68,7 +80,13 @@ describe.skipIf(!projectId)('live: qora dApp ↔ qora wallet over the Reown rela
         await wallet.approveSessionAuthenticate({ id, auths: [buildAuthObject(payload, { t: 'eip191', s: personalSign(priv, msgHex) }, iss)] })
       })
       const t0 = Date.now()
-      const { uri, response } = await dapp.authenticate({ chains: ['eip155:1'], domain: 'qora.test', uri: 'https://qora.test', nonce: Math.random().toString(36).slice(2, 12), methods: ['personal_sign'] })
+      const { uri, response } = await dapp.authenticate({
+        chains: ['eip155:1'],
+        domain: 'qora.test',
+        uri: 'https://qora.test',
+        nonce: Math.random().toString(36).slice(2, 12),
+        methods: ['personal_sign'],
+      })
       await wallet.pair({ uri })
       const { auths, session } = await response()
       expect(auths?.[0]?.p.iss).toBe(`did:pkh:eip155:1:${account}`)

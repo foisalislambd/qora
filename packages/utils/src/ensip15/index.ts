@@ -113,7 +113,12 @@ function init() {
   }
   VALID = new Set()
   const multi = new Set<number>()
-  for (const g of GROUPS) for (const s of [g.P, g.Q]) for (const cp of s) (VALID.has(cp) ? multi.add(cp) : VALID.add(cp))
+  for (const g of GROUPS)
+    for (const s of [g.P, g.Q])
+      for (const cp of s) {
+        if (VALID.has(cp)) multi.add(cp)
+        else VALID.add(cp)
+      }
   for (const cp of VALID) if (!WHOLE.has(cp) && !multi.has(cp)) WHOLE.set(cp, UNIQUE)
   for (const cp of [...VALID]) for (const d of nfd([cp])) VALID.add(d)
 
@@ -131,7 +136,8 @@ function init() {
         if (!child) node.set(cp, (child = new Map() as Node))
         return child
       })
-      if (cp === FE0F) nodes.push(...next) // FE0F is optional on input
+      if (cp === FE0F)
+        nodes.push(...next) // FE0F is optional on input
       else nodes = next
     }
     for (const x of nodes) x.V = e
@@ -172,10 +178,13 @@ function consumeEmoji(input: number[], i: number): { emoji: number[]; end: numbe
 function tokenize(input: number[]): Token[] {
   const out: Token[] = []
   let buf: number[] = []
-  for (let i = 0; i < input.length; ) {
+  for (let i = 0; i < input.length;) {
     const e = consumeEmoji(input, i)
     if (e) {
-      if (buf.length) out.push({ emoji: false, cps: nfc(buf) }), (buf = [])
+      if (buf.length) {
+        out.push({ emoji: false, cps: nfc(buf) })
+        buf = []
+      }
       out.push({ emoji: true, cps: e.emoji })
       i = e.end
       continue
@@ -275,7 +284,7 @@ function processLabel(label: string, keepFe0f: boolean): LabelInfo {
     const norm = tokens.flatMap((t) => (t.emoji && !keepFe0f ? t.cps.filter((c) => c !== FE0F) : t.cps))
     info.output = norm
     // underscore only at the start
-    for (let i = norm.lastIndexOf(0x5f); i > 0; ) if (norm[--i] !== 0x5f) throw new EnsNormalizeError('underscore allowed only at start')
+    for (let i = norm.lastIndexOf(0x5f); i > 0;) if (norm[--i] !== 0x5f) throw new EnsNormalizeError('underscore allowed only at start')
     const emoji = tokens.length > 1 || tokens[0]!.emoji
     if (!emoji && norm.every((cp) => cp < 0x80)) {
       if (norm.length >= 4 && norm[2] === 0x2d && norm[3] === 0x2d) throw new EnsNormalizeError(`invalid label extension: "${implode(norm.slice(0, 4))}"`)

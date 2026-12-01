@@ -1,10 +1,46 @@
 import {
-  type Config, type Connector, type GetAccountReturnType, type GetBalanceReturnType, type TransactionReceipt, type ReadContractParameters,
-  type WriteContractParameters, type SendTransactionParameters, type Call, connect, disconnect, getAccount, getBalance, getBlockNumber,
-  getEnsAvatar, getEnsName, readContract, reconnect, sendCalls, sendTransaction, signInWithEthereum, signMessage, signTypedData,
-  switchChain, waitForTransactionReceipt, watchAccount, watchBlockNumber, watchChainId, watchConnectors, writeContract, getCapabilities,
-  type SignInParameters, type SwapProvider, type SwapQuoteRequest, type SwapQuote, type OnrampProvider, type OnrampParams,
-  type EmbeddedWalletProvider, type AuthMethod, getSwapQuote, executeSwap, openOnramp,
+  type Config,
+  type Connector,
+  type GetAccountReturnType,
+  type GetBalanceReturnType,
+  type TransactionReceipt,
+  type ReadContractParameters,
+  type WriteContractParameters,
+  type SendTransactionParameters,
+  type Call,
+  connect,
+  disconnect,
+  getAccount,
+  getBalance,
+  getBlockNumber,
+  getEnsAvatar,
+  getEnsName,
+  readContract,
+  reconnect,
+  sendCalls,
+  sendTransaction,
+  signInWithEthereum,
+  signMessage,
+  signTypedData,
+  switchChain,
+  waitForTransactionReceipt,
+  watchAccount,
+  watchBlockNumber,
+  watchChainId,
+  watchConnectors,
+  writeContract,
+  getCapabilities,
+  type SignInParameters,
+  type SwapProvider,
+  type SwapQuoteRequest,
+  type SwapQuote,
+  type OnrampProvider,
+  type OnrampParams,
+  type EmbeddedWalletProvider,
+  type AuthMethod,
+  getSwapQuote,
+  executeSwap,
+  openOnramp,
 } from '@qora/core'
 import type { Address, Hex, TypedData } from '@qora/utils'
 import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -29,13 +65,21 @@ export function useAccount(): GetAccountReturnType {
   const config = useConfig()
   const cache = useRef<GetAccountReturnType>(getAccount(config))
   const sub = useCallback((cb: () => void) => watchAccount(config, { onChange: (a) => ((cache.current = a), cb()) }), [config])
-  return useSyncExternalStore(sub, () => cache.current, () => cache.current)
+  return useSyncExternalStore(
+    sub,
+    () => cache.current,
+    () => cache.current,
+  )
 }
 
 export function useChainId(): number {
   const config = useConfig()
   const sub = useCallback((cb: () => void) => watchChainId(config, { onChange: cb }), [config])
-  return useSyncExternalStore(sub, () => config.getState().chainId, () => config.getState().chainId)
+  return useSyncExternalStore(
+    sub,
+    () => config.getState().chainId,
+    () => config.getState().chainId,
+  )
 }
 
 export function useConnectors(): readonly Connector[] {
@@ -98,7 +142,11 @@ export interface QueryResult<T> {
 const queryCache = new Map<string, { data: unknown; at: number }>()
 
 /** Minimal keyed query with stale-time cache, refetch and optional polling. */
-export function useQuery<T>(key: unknown[], fn: () => Promise<T>, opts: { enabled?: boolean; staleTime?: number; refetchInterval?: number } = {}): QueryResult<T> {
+export function useQuery<T>(
+  key: unknown[],
+  fn: () => Promise<T>,
+  opts: { enabled?: boolean; staleTime?: number; refetchInterval?: number } = {},
+): QueryResult<T> {
   const k = JSON.stringify(key, (_, v) => (typeof v === 'bigint' ? v.toString() : v))
   const enabled = opts.enabled ?? true
   const cached = queryCache.get(k)
@@ -154,7 +202,10 @@ export function useBalance(p: { address?: Address; chainId?: number; token?: Add
   const account = useAccount()
   const address = p.address ?? account.address
   const chainId = p.chainId ?? account.chainId ?? config.getState().chainId
-  return useQuery(['balance', address, chainId, p.token], () => getBalance(config, { address: address!, chainId, token: p.token }), { enabled: !!address, refetchInterval: p.refetchInterval })
+  return useQuery(['balance', address, chainId, p.token], () => getBalance(config, { address: address!, chainId, token: p.token }), {
+    enabled: !!address,
+    refetchInterval: p.refetchInterval,
+  })
 }
 
 export function useBlockNumber(p: { chainId?: number; watch?: boolean } = {}) {
@@ -162,24 +213,32 @@ export function useBlockNumber(p: { chainId?: number; watch?: boolean } = {}) {
   const [n, setN] = useState<bigint>()
   useEffect(() => {
     if (p.watch) return watchBlockNumber(config, { chainId: p.chainId, onBlockNumber: setN })
-    void getBlockNumber(config, { chainId: p.chainId }).then(setN).catch(() => {})
+    void getBlockNumber(config, { chainId: p.chainId })
+      .then(setN)
+      .catch(() => {})
   }, [config, p.chainId, p.watch])
   return { data: n }
 }
 
 export function useEnsName(p: { address?: Address; chainId?: number } = {}) {
   const config = useConfig()
-  return useQuery(['ensName', p.address, p.chainId], () => getEnsName(config, { address: p.address!, chainId: p.chainId }), { enabled: !!p.address, staleTime: 300_000 })
+  return useQuery(['ensName', p.address, p.chainId], () => getEnsName(config, { address: p.address!, chainId: p.chainId }), {
+    enabled: !!p.address,
+    staleTime: 300_000,
+  })
 }
 
 export function useEnsAvatar(p: { name?: string | null; chainId?: number } = {}) {
   const config = useConfig()
-  return useQuery(['ensAvatar', p.name, p.chainId], () => getEnsAvatar(config, { name: p.name!, chainId: p.chainId }), { enabled: !!p.name, staleTime: 300_000 })
+  return useQuery(['ensAvatar', p.name, p.chainId], () => getEnsAvatar(config, { name: p.name!, chainId: p.chainId }), {
+    enabled: !!p.name,
+    staleTime: 300_000,
+  })
 }
 
 export function useReadContract(p: ReadContractParameters & { enabled?: boolean; refetchInterval?: number }) {
   const config = useConfig()
-  const { enabled, refetchInterval, abi, ...rest } = p
+  const { enabled, refetchInterval, abi: _abi, ...rest } = p
   return useQuery(['read', rest.address, rest.functionName, rest.args, rest.chainId], () => readContract(config, p), { enabled, refetchInterval })
 }
 
@@ -209,7 +268,10 @@ export function useWriteContract() {
 
 export function useWaitForTransactionReceipt(p: { hash?: Hex; chainId?: number; confirmations?: number }): QueryResult<TransactionReceipt> {
   const config = useConfig()
-  return useQuery(['receipt', p.hash, p.chainId, p.confirmations], () => waitForTransactionReceipt(config, { ...p, hash: p.hash! }), { enabled: !!p.hash, staleTime: Infinity })
+  return useQuery(['receipt', p.hash, p.chainId, p.confirmations], () => waitForTransactionReceipt(config, { ...p, hash: p.hash! }), {
+    enabled: !!p.hash,
+    staleTime: Infinity,
+  })
 }
 
 export function useSendCalls() {
@@ -241,10 +303,17 @@ export function useModal() {
 /* ---------- Pluggable extensions (need a provider: see @qora/core extensions) ---------- */
 
 /** Live swap quote from a SwapProvider (e.g. `lifi()`); refetches every 15s. */
-export function useSwapQuote(provider: SwapProvider | undefined, req: Partial<Omit<SwapQuoteRequest, 'taker'>> & { taker?: Address }, opts: { refetchInterval?: number } = {}) {
+export function useSwapQuote(
+  provider: SwapProvider | undefined,
+  req: Partial<Omit<SwapQuoteRequest, 'taker'>> & { taker?: Address },
+  opts: { refetchInterval?: number } = {},
+) {
   const config = useConfig()
   const enabled = !!provider && !!req.sellToken && !!req.buyToken && !!req.sellAmount && req.sellAmount > 0n
-  return useQuery(['swapQuote', provider?.id, req], () => getSwapQuote(config, provider!, req as SwapQuoteRequest), { enabled, refetchInterval: opts.refetchInterval ?? 15_000 })
+  return useQuery(['swapQuote', provider?.id, req], () => getSwapQuote(config, provider!, req as SwapQuoteRequest), {
+    enabled,
+    refetchInterval: opts.refetchInterval ?? 15_000,
+  })
 }
 
 export function useExecuteSwap() {

@@ -92,9 +92,7 @@ export function injected(options: InjectedOptions = {}): CreateConnectorFn {
         if (!p) throw new ProviderNotFoundError(target.name)
         let accounts: Address[]
         try {
-          const raw: string[] = isReconnecting
-            ? await p.request({ method: 'eth_accounts' })
-            : await p.request({ method: 'eth_requestAccounts' })
+          const raw: string[] = isReconnecting ? await p.request({ method: 'eth_accounts' }) : await p.request({ method: 'eth_requestAccounts' })
           accounts = raw.map((a) => getAddress(a))
         } catch (e) {
           if (isUserRejection(e)) throw new UserRejectedRequestError(e)

@@ -4,7 +4,12 @@ import { createConfig, mainnet, mock, memoryStorage } from '@qora/core'
 import { useAccount, useConnect } from '@qora/vue'
 
 it('vue composables are reactive', async () => {
-  const config = createConfig({ chains: [mainnet], connectors: [mock({ accounts: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'] })], storage: memoryStorage(), multiInjectedProviderDiscovery: false })
+  const config = createConfig({
+    chains: [mainnet],
+    connectors: [mock({ accounts: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'] })],
+    storage: memoryStorage(),
+    multiInjectedProviderDiscovery: false,
+  })
   const scope = effectScope()
   await scope.run(async () => {
     const account = useAccount(config)

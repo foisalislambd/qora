@@ -90,14 +90,20 @@ export function isValidRecap(recap: any): asserts recap is Recap {
   if (!resources.length) throw new Error('Invalid ReCap: no resources')
   for (const r of resources) {
     const abilities = recap.att[r]
-    if (!abilities || typeof abilities !== 'object' || Array.isArray(abilities) || !Object.keys(abilities).length) throw new Error(`Invalid ReCap resource: ${r}`)
+    if (!abilities || typeof abilities !== 'object' || Array.isArray(abilities) || !Object.keys(abilities).length)
+      throw new Error(`Invalid ReCap resource: ${r}`)
     for (const [ab, limits] of Object.entries(abilities)) {
       if (!Array.isArray(limits) || !limits.length || limits.some((l) => typeof l !== 'object')) throw new Error(`Invalid ReCap ability limits: ${ab}`)
     }
   }
 }
 
-const sortKeys = (o: Record<string, unknown>) => Object.fromEntries(Object.keys(o).sort((a, b) => a.localeCompare(b)).map((k) => [k, o[k]]))
+const sortKeys = (o: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.keys(o)
+      .sort((a, b) => a.localeCompare(b))
+      .map((k) => [k, o[k]]),
+  )
 
 export function createRecap(resource: string, ability: string, actions: string[], limits: Record<string, unknown> = {}): Recap {
   const att: Record<string, unknown[]> = {}
@@ -151,7 +157,12 @@ export function formatStatementFromRecap(statement = '', recap: Recap): string {
     actions.sort((x, y) => x.action.localeCompare(y.action))
     const unique: Record<string, string[]> = {}
     for (const a of actions) (unique[a.ability] ??= []).push(a.action)
-    parts.push(Object.keys(unique).map((ab) => `(${++n}) '${ab}': '${unique[ab]!.join("', '")}' for '${resource}'.`).join(', ').replace('.,', '.'))
+    parts.push(
+      Object.keys(unique)
+        .map((ab) => `(${++n}) '${ab}': '${unique[ab]!.join("', '")}' for '${resource}'.`)
+        .join(', ')
+        .replace('.,', '.'),
+    )
   }
   return `${statement ? statement + ' ' : ''}${RECAP_STATEMENT}${parts.join(' ')}`
 }
@@ -164,10 +175,11 @@ export function getMethodsFromRecap(encoded: string): string[] {
 export function getChainsFromRecap(encoded: string): string[] {
   const r = decodeRecap(encoded)
   const chains: string[] = []
-  for (const res of Object.values(r.att)) for (const limits of Object.values(res)) {
-    const c = (limits[0] as { chains?: string[] } | undefined)?.chains
-    if (c) chains.push(...c)
-  }
+  for (const res of Object.values(r.att))
+    for (const limits of Object.values(res)) {
+      const c = (limits[0] as { chains?: string[] } | undefined)?.chains
+      if (c) chains.push(...c)
+    }
   return [...new Set(chains)]
 }
 
@@ -210,7 +222,9 @@ export function formatAuthMessage(p: Omit<CacaoPayload, 'iss'> & { uri?: string 
     p.nbf ? `Not Before: ${p.nbf}` : undefined,
     p.requestId ? `Request ID: ${p.requestId}` : undefined,
     p.resources ? `Resources:${p.resources.map((r) => `\n- ${r}`).join('')}` : undefined,
-  ].filter((v) => v !== undefined).join('\n')
+  ]
+    .filter((v) => v !== undefined)
+    .join('\n')
 }
 
 /** Wallet: narrow a request's payload to the chains/methods the wallet supports (rewrites the ReCap + statement). */
@@ -241,8 +255,17 @@ export function buildAuthObject(payload: AuthPayload, signature: CacaoSignature,
   return {
     h: { t: 'caip122' },
     p: {
-      iss, domain: payload.domain, aud: payload.aud, version: payload.version, nonce: payload.nonce, iat: payload.iat,
-      statement: payload.statement, requestId: payload.requestId, resources: payload.resources, nbf: payload.nbf, exp: payload.exp,
+      iss,
+      domain: payload.domain,
+      aud: payload.aud,
+      version: payload.version,
+      nonce: payload.nonce,
+      iat: payload.iat,
+      statement: payload.statement,
+      requestId: payload.requestId,
+      resources: payload.resources,
+      nbf: payload.nbf,
+      exp: payload.exp,
     },
     s: signature,
   }
@@ -264,7 +287,11 @@ export async function verifyCacao(p: { cacao: Cacao; call?: Eip1271Call }): Prom
     if (cacao.s.t === 'eip191') return isAddressEqual(recoverMessageAddress({ message, signature: cacao.s.s as Hex }), address)
     if (cacao.s.t === 'eip1271' && p.call) {
       const sig = cacao.s.s.replace(/^0x/, '')
-      const data = ('0x1626ba7e' + hashMessage(message).slice(2) + '40'.padStart(64, '0') + (sig.length / 2).toString(16).padStart(64, '0') + sig.padEnd(Math.ceil(sig.length / 64) * 64, '0')) as Hex
+      const data = ('0x1626ba7e' +
+        hashMessage(message).slice(2) +
+        '40'.padStart(64, '0') +
+        (sig.length / 2).toString(16).padStart(64, '0') +
+        sig.padEnd(Math.ceil(sig.length / 64) * 64, '0')) as Hex
       const res = await p.call({ chainId: chain, to: address, data })
       return res.slice(0, 10).toLowerCase() === '0x1626ba7e'
     }

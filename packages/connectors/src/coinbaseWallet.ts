@@ -12,7 +12,8 @@ export interface CoinbaseWalletOptions {
   communicator?: SmartWalletCommunicator
 }
 
-const ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTIiIGZpbGw9IiMwMDUyZmYiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE5IiB5PSIxOSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzAwNTJmZiIvPjwvc3ZnPg=='
+const ICON =
+  'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTIiIGZpbGw9IiMwMDUyZmYiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjE5IiB5PSIxOSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzAwNTJmZiIvPjwvc3ZnPg=='
 
 function extensionProvider(): EIP1193Provider | undefined {
   if (typeof window === 'undefined') return undefined

@@ -18,8 +18,19 @@ export interface VerifyContext {
   verified: { origin: string; validation: Validation; verifyUrl: string; isScam?: boolean }
 }
 
-export interface P256Jwk { kty?: string; crv?: string; x: string; y: string }
-export interface AttestationPayload { exp: number; id: string; origin: string; isScam: boolean; isVerified: boolean }
+export interface P256Jwk {
+  kty?: string
+  crv?: string
+  x: string
+  y: string
+}
+export interface AttestationPayload {
+  exp: number
+  id: string
+  origin: string
+  isScam: boolean
+  isVerified: boolean
+}
 
 export function decodeJwtPayload<T = unknown>(jwt: string): T {
   const part = jwt.split('.')[1]
@@ -113,7 +124,12 @@ export class VerifyClient {
   }
 
   /** Wallet: resolve the origin attested for an incoming message. */
-  async resolve(p: { attestation?: string; encryptedId?: string; hash?: string; verifyUrl?: string }): Promise<{ origin: string; isScam?: boolean } | undefined> {
+  async resolve(p: {
+    attestation?: string
+    encryptedId?: string
+    hash?: string
+    verifyUrl?: string
+  }): Promise<{ origin: string; isScam?: boolean } | undefined> {
     if (this.opts.disabled) return undefined
     if (p.attestation) {
       let payload: AttestationPayload
@@ -145,7 +161,14 @@ export class VerifyClient {
   }
 
   /** Build a VerifyContext for a peer's metadata. */
-  async context(p: { attestation?: string; encryptedId?: string; hash?: string; metadataUrl?: string; verifyUrl?: string; linkMode?: boolean }): Promise<VerifyContext> {
+  async context(p: {
+    attestation?: string
+    encryptedId?: string
+    hash?: string
+    metadataUrl?: string
+    verifyUrl?: string
+    linkMode?: boolean
+  }): Promise<VerifyContext> {
     const ctx: VerifyContext = { verified: { origin: '', validation: 'UNKNOWN', verifyUrl: p.verifyUrl || VERIFY_SERVER } }
     if (p.linkMode) return ctx
     const r = await this.resolve(p).catch(() => undefined)

@@ -27,9 +27,10 @@ async function makeWallet(storage = memoryKV()) {
     })
   })
   wallet.on('session_request', async ({ id, topic, params }) => {
-    const response = params.request.method === 'personal_sign'
-      ? { id, result: '0xsigned:' + (params.request.params as string[])[0] }
-      : { id, error: { code: 5000, message: 'User rejected.' } }
+    const response =
+      params.request.method === 'personal_sign'
+        ? { id, result: '0xsigned:' + (params.request.params as string[])[0] }
+        : { id, error: { code: 5000, message: 'User rejected.' } }
     await wallet.respond({ topic, response }).catch(() => {}) // client may already be destroyed
   })
   return wallet
@@ -61,7 +62,9 @@ describe('WalletConnect v2 end-to-end over the qora relay', () => {
 
     const sig = await dapp.request<string>({ topic: session.topic, chainId: 'eip155:1', request: { method: 'personal_sign', params: ['0x6869', ACCOUNT] } })
     expect(sig).toBe('0xsigned:0x6869')
-    await expect(dapp.request({ topic: session.topic, chainId: 'eip155:1', request: { method: 'eth_sendTransaction', params: [{}] } })).rejects.toMatchObject({ code: 5000 })
+    await expect(dapp.request({ topic: session.topic, chainId: 'eip155:1', request: { method: 'eth_sendTransaction', params: [{}] } })).rejects.toMatchObject({
+      code: 5000,
+    })
     await expect(dapp.request({ topic: session.topic, chainId: 'eip155:1', request: { method: 'eth_signTransaction' } })).rejects.toMatchObject({ code: 5101 })
 
     const evt = until<string>((r) => dapp.on('session_event', ({ params }) => r(params.event.name)))

@@ -5,14 +5,25 @@ import { createController, deepLink, getMessages } from '@qora/ui'
 describe('headless controller', () => {
   it('orders wallets, includes registry wallets via WalletConnect, connects', async () => {
     const fakeWc = createConnector(({ emitter }) => ({
-      id: 'walletConnect', name: 'WalletConnect', type: 'walletConnect',
+      id: 'walletConnect',
+      name: 'WalletConnect',
+      type: 'walletConnect',
       async connect() {
         emitter.emit('message', { type: 'display_uri', data: 'wc:abc@2?relay-protocol=irn&symKey=' + '1'.repeat(64) })
         return { accounts: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'], chainId: 1 }
       },
-      async disconnect() {}, getAccounts: async () => [], getChainId: async () => 1, getProvider: async () => ({ request: async () => null }), isAuthorized: async () => false,
+      async disconnect() {},
+      getAccounts: async () => [],
+      getChainId: async () => 1,
+      getProvider: async () => ({ request: async () => null }),
+      isAuthorized: async () => false,
     }))
-    const config = createConfig({ chains: [mainnet], connectors: [fakeWc, mock({ accounts: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'] })], storage: memoryStorage(), multiInjectedProviderDiscovery: false })
+    const config = createConfig({
+      chains: [mainnet],
+      connectors: [fakeWc, mock({ accounts: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'] })],
+      storage: memoryStorage(),
+      multiInjectedProviderDiscovery: false,
+    })
     const ctl = createController(config, { featuredWalletIds: ['rainbow'] })
     const opts = ctl.getWalletOptions()
     expect(opts[0]!.id).toBe('mock') // installed first
@@ -22,7 +33,11 @@ describe('headless controller', () => {
     expect(opts.find((o) => o.id === 'metamask')!.icon).toBeUndefined() // no projectId → monogram
     const withImgs = createController(config, { walletImages: { projectId: 'demo' } }).getWalletOptions()
     expect(withImgs.find((o) => o.id === 'metamask')!.icon).toMatch(/^https:\/\/explorer-api\.walletconnect\.com\/v3\/logo\/md\/.+\?projectId=demo$/)
-    expect(createController(config, { walletImages: false }).getWalletOptions().find((o) => o.id === 'rainbow')!.icon).toBeUndefined()
+    expect(
+      createController(config, { walletImages: false })
+        .getWalletOptions()
+        .find((o) => o.id === 'rainbow')!.icon,
+    ).toBeUndefined()
 
     const uris: (string | undefined)[] = []
     ctl.subscribe((s) => uris.push(s.uri))

@@ -1,4 +1,12 @@
-import { ChainNotConfiguredError, ProviderNotFoundError, UserRejectedRequestError, createConnector, type CreateConnectorFn, type EIP1193Provider, isUserRejection } from '@qora/core'
+import {
+  ChainNotConfiguredError,
+  ProviderNotFoundError,
+  UserRejectedRequestError,
+  createConnector,
+  type CreateConnectorFn,
+  type EIP1193Provider,
+  isUserRejection,
+} from '@qora/core'
 import { getAddress, numberToHex } from '@qora/utils'
 import { EthereumProvider, type KeyValueStorage, type Metadata } from '@qora/walletconnect'
 

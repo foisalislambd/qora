@@ -1,6 +1,19 @@
 import {
-  type Abi, type Address, type Hex, type TypedData, createSiweMessage, encodeFunctionData, generateSiweNonce,
-  numberToHex, serializeTypedData, hashMessage, stringToHex, toHex, verifyMessage, hexToBigInt, hexToNumber,
+  type Abi,
+  type Address,
+  type Hex,
+  type TypedData,
+  createSiweMessage,
+  encodeFunctionData,
+  generateSiweNonce,
+  numberToHex,
+  serializeTypedData,
+  hashMessage,
+  stringToHex,
+  toHex,
+  verifyMessage,
+  hexToBigInt,
+  hexToNumber,
 } from '@qora/utils'
 import type { Config } from '../config.js'
 import { QoraError, normalizeError } from '../errors.js'
@@ -207,7 +220,9 @@ export async function signInWithEthereum(config: Config, p: SignInParameters = {
   return { message, signature, address: client.account, chainId: client.chainId, valid }
 }
 
-const ERC1271: Abi = [{ type: 'function', name: 'isValidSignature', stateMutability: 'view', inputs: [{ type: 'bytes32' }, { type: 'bytes' }], outputs: [{ type: 'bytes4' }] }]
+const ERC1271: Abi = [
+  { type: 'function', name: 'isValidSignature', stateMutability: 'view', inputs: [{ type: 'bytes32' }, { type: 'bytes' }], outputs: [{ type: 'bytes4' }] },
+]
 
 async function verifyErc1271(config: Config, address: Address, message: string, signature: Hex, chainId: number) {
   try {

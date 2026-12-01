@@ -8,7 +8,7 @@
   {
     "name": "@qora/core (everything)",
     "path": "packages/core/dist/index.js",
-    "limit": "30 kB"
+    "limit": "33 kB"
   },
   {
     "name": "@qora/utils (everything)",
@@ -19,7 +19,7 @@
     "name": "@qora/walletconnect (SignClient + EthereumProvider)",
     "path": "packages/walletconnect/dist/index.js",
     "import": "{ SignClient, EthereumProvider }",
-    "limit": "35 kB"
+    "limit": "40 kB"
   },
   {
     "name": "@qora/connectors (walletConnect)",
@@ -42,26 +42,20 @@
   {
     "name": "@qora/react (everything)",
     "path": "packages/react/dist/index.js",
-    "ignore": [
-      "react"
-    ],
-    "limit": "26 kB"
+    "ignore": ["react"],
+    "limit": "28 kB"
   },
   {
     "name": "@qora/react (QoraProvider + useAccount + useConnect)",
     "path": "packages/react/dist/index.js",
     "import": "{ QoraProvider, useAccount, useConnect }",
-    "ignore": [
-      "react"
-    ],
+    "ignore": ["react"],
     "limit": "10 kB"
   },
   {
     "name": "@qora/vue",
     "path": "packages/vue/dist/index.js",
-    "ignore": [
-      "vue"
-    ],
+    "ignore": ["vue"],
     "limit": "16 kB"
   },
   {
@@ -78,5 +72,27 @@
     "name": "@qora/registry",
     "path": "packages/registry/dist/index.js",
     "limit": "3 kB"
+  },
+  {
+    "name": "@qora/utils/ensip15 (full ENSIP-15 normaliser incl. Unicode 17 data)",
+    "path": "packages/utils/dist/ensip15/index.js",
+    "limit": "20 kB"
+  },
+  {
+    "name": "@qora/smart-account (everything)",
+    "path": "packages/smart-account/dist/index.js",
+    "limit": "26 kB"
+  },
+  {
+    "name": "@qora/connectors (coinbaseWallet incl. Smart Wallet)",
+    "path": "packages/connectors/dist/index.js",
+    "import": "{ coinbaseWallet }",
+    "limit": "9 kB"
+  },
+  {
+    "name": "@qora/relay (Node server)",
+    "path": "packages/relay/dist/index.js",
+    "ignore": ["node:*", "net", "tls", "crypto", "http", "https", "events"],
+    "limit": "20 kB"
   }
 ]

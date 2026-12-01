@@ -78,7 +78,7 @@ export function createConfig(params: CreateConfigParameters): Config {
   }
 
   async function persist() {
-    const current = state.current ? state.connections.get(state.current)?.connector.id ?? null : null
+    const current = state.current ? (state.connections.get(state.current)?.connector.id ?? null) : null
     const ids = [...state.connections.values()].map((c) => c.connector.id)
     if (state.status === 'reconnecting' || state.status === 'connecting') return
     await storage.setItem('store', { chainId: state.chainId, current, ids })

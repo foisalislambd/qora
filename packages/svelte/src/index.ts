@@ -1,6 +1,16 @@
 import {
-  type Config, type Connector, type GetAccountReturnType, connect, disconnect, getAccount, getBalance, signMessage, switchChain,
-  watchAccount, watchChainId, type GetBalanceReturnType,
+  type Config,
+  type Connector,
+  type GetAccountReturnType,
+  connect,
+  disconnect,
+  getAccount,
+  getBalance,
+  signMessage,
+  switchChain,
+  watchAccount,
+  watchChainId,
+  type GetBalanceReturnType,
 } from '@qora/core'
 import type { Address } from '@qora/utils'
 
@@ -39,8 +49,7 @@ export const account = (config: Config): Readable<GetAccountReturnType> =>
     return watchAccount(config, { onChange: set })
   })
 
-export const chainId = (config: Config): Readable<number> =>
-  readable(config.getState().chainId, (set) => watchChainId(config, { onChange: set }))
+export const chainId = (config: Config): Readable<number> => readable(config.getState().chainId, (set) => watchChainId(config, { onChange: set }))
 
 /** Native balance of the connected (or given) address; refreshes on account/chain change and every `interval` ms. */
 export const balance = (config: Config, opts: { address?: Address; interval?: number } = {}): Readable<GetBalanceReturnType | undefined> =>

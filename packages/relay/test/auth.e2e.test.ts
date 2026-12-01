@@ -5,8 +5,18 @@ import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, hashMessage, hexToBytes, publicKeyToAddress } from '@qora/utils'
 import { createRelayServer } from '@qora/relay'
 import {
-  SignClient, VerifyClient, buildAuthObject, formatAuthMessage, memoryKV, populateAuthPayload, toBase64, utf8, verifyCacao,
-  decodeRecap, getRecapFromResources, type Cacao,
+  SignClient,
+  VerifyClient,
+  buildAuthObject,
+  formatAuthMessage,
+  memoryKV,
+  populateAuthPayload,
+  toBase64,
+  utf8,
+  verifyCacao,
+  decodeRecap,
+  getRecapFromResources,
+  type Cacao,
 } from '@qora/walletconnect'
 
 let relay: ReturnType<typeof createRelayServer>
@@ -30,15 +40,18 @@ const meta = (name: string, extra = {}) => ({ name, description: name, url: `htt
 
 function walletAutoAuth(wallet: SignClient) {
   wallet.on('session_authenticate', async ({ id, params }) => {
-    const payload = populateAuthPayload({ authPayload: params.authPayload, chains: ['eip155:1', 'eip155:137'], methods: ['personal_sign', 'eth_sendTransaction'] })
+    const payload = populateAuthPayload({
+      authPayload: params.authPayload,
+      chains: ['eip155:1', 'eip155:137'],
+      methods: ['personal_sign', 'eth_sendTransaction'],
+    })
     const auths: Cacao[] = payload.chains.map((chain) => {
       const iss = `did:pkh:${chain}:${ACCOUNT}`
       return buildAuthObject(payload, { t: 'eip191', s: sign(formatAuthMessage(payload, iss)) }, iss)
     })
     await wallet.approveSessionAuthenticate({ id, auths })
   })
-  wallet.on('session_request', ({ id, topic, params }) =>
-    wallet.respond({ topic, response: { id, result: sign(String(params.request.params)) } }))
+  wallet.on('session_request', ({ id, topic, params }) => wallet.respond({ topic, response: { id, result: sign(String(params.request.params)) } }))
 }
 
 describe('wc_sessionAuthenticate (one-click auth / SIWE + ReCaps)', () => {
@@ -47,8 +60,12 @@ describe('wc_sessionAuthenticate (one-click auth / SIWE + ReCaps)', () => {
     const wallet = await SignClient.init({ relayUrl, metadata: meta('wallet'), storage: memoryKV() })
     walletAutoAuth(wallet)
     const { uri, response } = await dapp.authenticate({
-      chains: ['eip155:1', 'eip155:137', 'eip155:10'], domain: 'dapp.test', uri: 'https://dapp.test/login', nonce: 'n0nce123',
-      statement: 'Sign in to dapp', methods: ['personal_sign', 'eth_sendTransaction', 'eth_signTypedData_v4'],
+      chains: ['eip155:1', 'eip155:137', 'eip155:10'],
+      domain: 'dapp.test',
+      uri: 'https://dapp.test/login',
+      nonce: 'n0nce123',
+      statement: 'Sign in to dapp',
+      methods: ['personal_sign', 'eth_sendTransaction', 'eth_signTypedData_v4'],
     })
     expect(uri).toContain('methods=wc_sessionAuthenticate')
     await wallet.pair({ uri })
@@ -56,7 +73,9 @@ describe('wc_sessionAuthenticate (one-click auth / SIWE + ReCaps)', () => {
     expect(auths).toHaveLength(2)
     expect(auths![0]!.p.iss).toBe(`did:pkh:eip155:1:${ACCOUNT}`)
     const msg = formatAuthMessage(auths![0]!.p, auths![0]!.p.iss)
-    expect(msg).toContain("I further authorize the stated URI to perform the following actions on my behalf: (1) 'request': 'eth_sendTransaction', 'personal_sign' for 'eip155'.")
+    expect(msg).toContain(
+      "I further authorize the stated URI to perform the following actions on my behalf: (1) 'request': 'eth_sendTransaction', 'personal_sign' for 'eip155'.",
+    )
     expect(msg).toContain('Chain ID: 1')
     expect(session!.namespaces.eip155!.methods.sort()).toEqual(['eth_sendTransaction', 'personal_sign'])
     expect(session!.namespaces.eip155!.accounts).toContain(`eip155:137:${ACCOUNT}`)
@@ -70,7 +89,11 @@ describe('wc_sessionAuthenticate (one-click auth / SIWE + ReCaps)', () => {
     const dapp = await SignClient.init({ relayUrl, metadata: meta('dapp'), storage: memoryKV() })
     const wallet = await SignClient.init({ relayUrl, metadata: meta('wallet'), storage: memoryKV() })
     wallet.on('session_proposal', ({ id, params }) =>
-      wallet.approve({ id, namespaces: { eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${ACCOUNT}`], methods: params.optionalNamespaces!.eip155!.methods, events: [] } } }))
+      wallet.approve({
+        id,
+        namespaces: { eip155: { chains: ['eip155:1'], accounts: [`eip155:1:${ACCOUNT}`], methods: params.optionalNamespaces!.eip155!.methods, events: [] } },
+      }),
+    )
     const { uri, response } = await dapp.authenticate({ chains: ['eip155:1'], domain: 'dapp.test', uri: 'https://dapp.test', nonce: 'abcdef12' })
     await wallet.pair({ uri })
     const { auths, session } = await response()
@@ -104,15 +127,22 @@ describe('Link Mode', () => {
     const toWallet: string[] = []
     const toDapp: string[] = []
     const dapp = await SignClient.init({
-      relayUrl, storage: memoryKV(), metadata: meta('dapp', { redirect: { universal: 'https://dapp.test/app', linkMode: true } }),
+      relayUrl,
+      storage: memoryKV(),
+      metadata: meta('dapp', { redirect: { universal: 'https://dapp.test/app', linkMode: true } }),
       linkMode: { openUrl: (u) => void toWallet.push(u) },
     })
     const wallet = await SignClient.init({
-      relayUrl, storage: memoryKV(), metadata: meta('wallet', { redirect: { universal: 'https://wallet.test/wc', linkMode: true } }),
+      relayUrl,
+      storage: memoryKV(),
+      metadata: meta('wallet', { redirect: { universal: 'https://wallet.test/wc', linkMode: true } }),
       linkMode: { openUrl: (u) => void toDapp.push(u) },
     })
     walletAutoAuth(wallet)
-    const { uri, response } = await dapp.authenticate({ chains: ['eip155:1'], domain: 'dapp.test', uri: 'https://dapp.test', nonce: 'linkmode1', methods: ['personal_sign'] }, 'https://wallet.test/wc')
+    const { uri, response } = await dapp.authenticate(
+      { chains: ['eip155:1'], domain: 'dapp.test', uri: 'https://dapp.test', nonce: 'linkmode1', methods: ['personal_sign'] },
+      'https://wallet.test/wc',
+    )
     expect(uri.startsWith('https://wallet.test/wc?wc_ev=')).toBe(true)
     // OS opens the wallet with the link → wallet answers via the dApp's universal link.
     expect(await wallet.dispatchEnvelope(uri)).toBe(true)
@@ -150,7 +180,16 @@ describe('Verify API', () => {
     expect((await v.context({ attestation: ok, encryptedId: 'abc', metadataUrl: 'https://phish.test' })).verified.validation).toBe('INVALID')
     expect((await v.context({ attestation: ok, encryptedId: 'other', metadataUrl: 'https://dapp.test' })).verified.validation).toBe('UNKNOWN')
     const forged = ok.slice(0, -4) + (ok.endsWith('AAAA') ? 'BBBB' : 'AAAA')
-    expect((await new VerifyClient({ publicKey: jwk, fetch: (async () => { throw new Error('offline') }) as any }).context({ attestation: forged, encryptedId: 'abc', metadataUrl: 'https://dapp.test' })).verified.validation).toBe('UNKNOWN')
+    expect(
+      (
+        await new VerifyClient({
+          publicKey: jwk,
+          fetch: (async () => {
+            throw new Error('offline')
+          }) as any,
+        }).context({ attestation: forged, encryptedId: 'abc', metadataUrl: 'https://dapp.test' })
+      ).verified.validation,
+    ).toBe('UNKNOWN')
     expect((await v.context({ attestation: ok, linkMode: true })).verified.validation).toBe('UNKNOWN')
   })
 
@@ -172,7 +211,11 @@ describe('Verify API', () => {
 describe('ReCaps', () => {
   it('populateAuthPayload narrows chains and methods', () => {
     const recap = 'urn:recap:' + btoa(JSON.stringify({ att: { eip155: { 'request/eth_sign': [{}], 'request/personal_sign': [{}] } } })).replace(/=/g, '')
-    const out = populateAuthPayload({ authPayload: { chains: ['eip155:1', 'eip155:5'], domain: 'd', aud: 'https://d', version: '1', nonce: 'nnnnnnnn', iat: 'now', resources: [recap] }, chains: ['eip155:1'], methods: ['personal_sign'] })
+    const out = populateAuthPayload({
+      authPayload: { chains: ['eip155:1', 'eip155:5'], domain: 'd', aud: 'https://d', version: '1', nonce: 'nnnnnnnn', iat: 'now', resources: [recap] },
+      chains: ['eip155:1'],
+      methods: ['personal_sign'],
+    })
     expect(out.chains).toEqual(['eip155:1'])
     expect(decodeRecap(getRecapFromResources(out.resources)!).att.eip155).toEqual({ 'request/personal_sign': [{ chains: ['eip155:1'] }] })
   })
