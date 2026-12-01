@@ -4,7 +4,9 @@
   "description": "Self-hostable WalletConnect-compatible relay server (Node, zero deps)",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/cli.js"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -35,7 +37,12 @@
     "qora"
   ],
   "dependencies": {
-    "@noble/curves": "^2.0.1",
-    "@noble/hashes": "^2.0.1"
+    "@qora/walletconnect": "workspace:*"
+  },
+  "bin": {
+    "qora-relay": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
