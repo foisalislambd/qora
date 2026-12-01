@@ -42,14 +42,16 @@ export interface EncryptParams {
   type?: number
   iv?: string
   senderPublicKey?: string
+  /** Use base64url (Link Mode) instead of standard base64. */
+  url?: boolean
 }
 
-export function serialize(p: { type: number; sealed: Uint8Array; iv: Uint8Array; senderPublicKey?: Uint8Array }): string {
+export function serialize(p: { type: number; sealed: Uint8Array; iv: Uint8Array; senderPublicKey?: Uint8Array; url?: boolean }): string {
   if (p.type === TYPE_1) {
     if (!p.senderPublicKey) throw new Error('Missing sender public key for type 1 envelope')
-    return toBase64(concat(new Uint8Array([TYPE_1]), p.senderPublicKey, p.iv, p.sealed))
+    return toBase64(concat(new Uint8Array([TYPE_1]), p.senderPublicKey, p.iv, p.sealed), p.url)
   }
-  return toBase64(concat(new Uint8Array([p.type]), p.iv, p.sealed))
+  return toBase64(concat(new Uint8Array([p.type]), p.iv, p.sealed), p.url)
 }
 
 export function deserialize(encoded: string): { type: number; sealed: Uint8Array; iv: Uint8Array; senderPublicKey?: Uint8Array } {
@@ -62,10 +64,10 @@ export function deserialize(encoded: string): { type: number; sealed: Uint8Array
 }
 
 /** Seal a JSON-RPC payload into a base64 typed envelope (ChaCha20-Poly1305). */
-export function encrypt({ message, symKey, type = TYPE_0, iv, senderPublicKey }: EncryptParams): string {
+export function encrypt({ message, symKey, type = TYPE_0, iv, senderPublicKey, url }: EncryptParams): string {
   const nonce = iv ? fromHex(iv) : randomBytes(IV)
   const sealed = chacha20poly1305(fromHex(symKey), nonce).encrypt(utf8(message))
-  return serialize({ type, sealed, iv: nonce, senderPublicKey: senderPublicKey ? fromHex(senderPublicKey) : undefined })
+  return serialize({ type, sealed, iv: nonce, senderPublicKey: senderPublicKey ? fromHex(senderPublicKey) : undefined, url })
 }
 
 export function decrypt({ encoded, symKey }: { encoded: string; symKey: string }): string {

@@ -2,7 +2,7 @@
   "name": "qora-monorepo",
   "private": true,
   "version": "0.0.0",
-  "description": "qora \u2014 a lightweight, all-in-one wallet connection toolkit written from scratch",
+  "description": "qora — a lightweight, all-in-one wallet connection toolkit written from scratch",
   "type": "module",
   "packageManager": "pnpm@10.34.6",
   "engines": {
@@ -22,6 +22,8 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
     "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",

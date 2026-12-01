@@ -1,4 +1,8 @@
+import type { Cacao, SessionAuthenticateRequest } from './auth.js'
 import type { ProposalNamespaces, SessionNamespaces } from './caip.js'
+import type { VerifyContext } from './verify.js'
+
+export type TransportType = 'relay' | 'link_mode'
 
 export interface Metadata {
   name: string
@@ -43,6 +47,10 @@ export interface Session {
   sessionProperties?: Record<string, string>
   self: Participant
   peer: Participant
+  /** `link_mode` when both apps support Link Mode and the session was established through it. */
+  transportType?: TransportType
+  /** CACAOs when the session came from `wc_sessionAuthenticate`. */
+  authentication?: Cacao[]
 }
 
 export interface Pairing {
@@ -60,9 +68,16 @@ export interface SessionRequestEvent {
   params: { request: { method: string; params: unknown; expiryTimestamp?: number }; chainId: string }
 }
 
+export interface PendingAuthRequest extends SessionAuthenticateRequest {
+  id: number
+  pairingTopic: string
+  transportType: TransportType
+}
+
 export type SignClientEvents = {
-  session_proposal: { id: number; params: ProposalParams }
-  session_request: SessionRequestEvent
+  session_proposal: { id: number; params: ProposalParams; verifyContext: VerifyContext }
+  session_request: SessionRequestEvent & { verifyContext: VerifyContext }
+  session_authenticate: { id: number; topic: string; params: SessionAuthenticateRequest; verifyContext: VerifyContext; transportType: TransportType }
   session_event: { id: number; topic: string; params: { event: { name: string; data: unknown }; chainId: string } }
   session_update: { id: number; topic: string; params: { namespaces: SessionNamespaces } }
   session_extend: { id: number; topic: string }

@@ -60,3 +60,18 @@ export function formatDeepLink(links: WalletLinks, uri: string, prefer: 'native'
   if (universal) return `${universal}/wc?uri=${enc}`
   return undefined
 }
+
+/** Link Mode: `{universalLink}?wc_ev={envelope}&topic={topic}` (envelope is base64url). */
+export const formatLinkModeUrl = (universalLink: string, topic: string, envelope: string): string =>
+  `${universalLink}${universalLink.includes('?') ? '&' : '?'}wc_ev=${envelope}&topic=${topic}`
+
+export function parseLinkModeUrl(url: string): { topic: string; message: string } | undefined {
+  try {
+    const u = new URL(url)
+    const message = u.searchParams.get('wc_ev')
+    const topic = u.searchParams.get('topic')
+    return message && topic ? { topic, message: message.replace(/ /g, '+') } : undefined
+  } catch {
+    return undefined
+  }
+}

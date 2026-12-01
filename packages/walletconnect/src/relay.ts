@@ -15,6 +15,8 @@ export interface PublishOptions {
   ttl?: number
   tag?: number
   prompt?: boolean
+  /** Verify API JWT attestation forwarded to subscribers. */
+  attestation?: string
 }
 
 type WSLike = {
@@ -135,20 +137,22 @@ export class RelayClient {
   }
 
   private async onOpen() {
-    // Re-subscribe known topics (fresh subscription ids), then flush queued frames.
+    // Re-subscribe known topics (fresh subscription ids, batched), then flush queued frames.
     const topics = [...this.subs.entries()].filter(([, id]) => id !== '').map(([t]) => t)
-    for (const t of topics) {
-      try {
-        const id = await this.rpc<string>('irn_subscribe', { topic: t })
-        this.subs.set(t, id)
-      } catch {}
+    if (topics.length) {
+      for (const t of topics) this.subs.delete(t)
+      await this.batchSubscribe(topics).catch(() => topics.forEach((t) => this.subs.set(t, 'retry')))
     }
     const q = this.queue
     this.queue = []
     q.forEach((f) => this.ws?.send(f))
   }
 
-  async disconnect(): Promise<void> {
+  async disconnect(opts: { drainMs?: number } = {}): Promise<void> {
+    // Let in-flight publishes get their acks (avoids losing a just-sent response on shutdown).
+    const until = Date.now() + (opts.drainMs ?? 1000)
+    while (this.connected && [...this.pending.values()].some((p) => p.method === 'irn_publish') && Date.now() < until)
+      await new Promise((r) => setTimeout(r, 10))
     this.closedByUser = true
     this.ws?.close(1000, 'client disconnect')
     this.ws = undefined
@@ -207,7 +211,33 @@ export class RelayClient {
   }
 
   async publish(topic: string, message: string, opts: PublishOptions = {}): Promise<void> {
-    await this.rpc<boolean>('irn_publish', { topic, message, ttl: opts.ttl ?? 300, tag: opts.tag ?? 0, ...(opts.prompt ? { prompt: true } : {}) })
+    await this.rpc<boolean>('irn_publish', {
+      topic, message, ttl: opts.ttl ?? 300, tag: opts.tag ?? 0,
+      ...(opts.prompt ? { prompt: true } : {}),
+      ...(opts.attestation ? { attestation: opts.attestation } : {}),
+    })
+  }
+
+  /**
+   * Subscribe to many topics in one round trip (`irn_batchSubscribe`, max 500 per call).
+   * Falls back to individual `irn_subscribe` calls if the relay doesn't support batching.
+   */
+  async batchSubscribe(topics: string[]): Promise<string[]> {
+    const todo = [...new Set(topics)].filter((t) => !this.subs.get(t))
+    const CHUNK = 500
+    for (let i = 0; i < todo.length; i += CHUNK) {
+      const chunk = todo.slice(i, i + CHUNK)
+      chunk.forEach((t) => this.subs.set(t, ''))
+      try {
+        const ids = await this.rpc<string[]>('irn_batchSubscribe', { topics: chunk })
+        chunk.forEach((t, j) => this.subs.set(t, ids[j] ?? 'batch'))
+      } catch (e) {
+        chunk.forEach((t) => this.subs.delete(t))
+        if ((e as WalletConnectError).code !== -32601) throw e
+        for (const t of chunk) await this.subscribe(t)
+      }
+    }
+    return topics.map((t) => this.subs.get(t)!)
   }
 
   async subscribe(topic: string): Promise<string> {
