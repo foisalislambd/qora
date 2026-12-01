@@ -117,6 +117,9 @@ export function safe(opts: SafeOptions = {}): CreateConnectorFn {
       get installed() {
         return inIframe()
       },
+      get ready() {
+        return inIframe()
+      },
       async connect() {
         const p = await getProvider()
         if (!p || !info) throw new ProviderNotFoundError('Safe')

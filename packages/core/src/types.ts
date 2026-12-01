@@ -39,6 +39,8 @@ export interface ConnectorImpl {
   rdns?: string | readonly string[]
   /** Optional: true when this connector can connect without a QR/redirect (e.g. installed extension). */
   installed?: boolean
+  /** Optional: false when the connector can't work in this environment (e.g. Safe outside its iframe). UIs hide it. */
+  ready?: boolean
   setup?(): Promise<void>
   connect(params?: { chainId?: number; isReconnecting?: boolean }): Promise<ConnectResult>
   disconnect(): Promise<void>

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { bytesToHex, hashMessage, hexToBytes, publicKeyToAddress, stringToHex, verifyMessage } from '@qora/utils'
-import { SignClient, memoryKV } from '@qora/walletconnect'
+import { SignClient, buildAuthObject, formatAuthMessage, memoryKV, populateAuthPayload } from '@qora/walletconnect'
 
 const projectId = process.env.REOWN_PROJECT_ID
 const relayUrl = 'wss://relay.walletconnect.org'
@@ -47,6 +47,33 @@ describe.skipIf(!projectId)('live: qora dApp ↔ qora wallet over the Reown rela
       await dapp.ping({ topic: session.topic })
       await dapp.disconnect({ topic: session.topic })
       console.log(`[live] settled in ${tSettle} ms, total ${Date.now() - t0} ms, signature verified for ${account}`)
+    } finally {
+      await dapp.destroy()
+      await wallet.destroy()
+    }
+  })
+
+  it('one-click auth (wc_sessionAuthenticate + ReCap) and batch subscribe over the Reown relay', { timeout: 60_000 }, async () => {
+    const priv = secp256k1.utils.randomSecretKey()
+    const account = publicKeyToAddress(secp256k1.getPublicKey(priv, false))
+    const dapp = await SignClient.init({ projectId, relayUrl, metadata: meta('dapp'), storage: memoryKV() })
+    const wallet = await SignClient.init({ projectId, relayUrl, metadata: meta('wallet'), storage: memoryKV() })
+    try {
+      const ids = await wallet.relay.batchSubscribe(['11'.repeat(32), '22'.repeat(32)])
+      expect(ids.every((x) => typeof x === 'string' && x.length > 0)).toBe(true)
+      wallet.on('session_authenticate', async ({ id, params }) => {
+        const payload = populateAuthPayload({ authPayload: params.authPayload, chains: ['eip155:1'], methods: ['personal_sign'] })
+        const iss = `did:pkh:eip155:1:${account}`
+        const msgHex = stringToHex(formatAuthMessage(payload, iss))
+        await wallet.approveSessionAuthenticate({ id, auths: [buildAuthObject(payload, { t: 'eip191', s: personalSign(priv, msgHex) }, iss)] })
+      })
+      const t0 = Date.now()
+      const { uri, response } = await dapp.authenticate({ chains: ['eip155:1'], domain: 'qora.test', uri: 'https://qora.test', nonce: Math.random().toString(36).slice(2, 12), methods: ['personal_sign'] })
+      await wallet.pair({ uri })
+      const { auths, session } = await response()
+      expect(auths?.[0]?.p.iss).toBe(`did:pkh:eip155:1:${account}`)
+      expect(session?.namespaces.eip155?.methods).toEqual(['personal_sign'])
+      console.log(`[live] one-click auth verified in ${Date.now() - t0} ms`)
     } finally {
       await dapp.destroy()
       await wallet.destroy()
