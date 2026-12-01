@@ -1,0 +1,43 @@
+{
+  "name": "@qora/vue",
+  "version": "0.1.0",
+  "description": "Vue composables for qora",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/foisalislambd/qora",
+    "directory": "packages/vue"
+  },
+  "keywords": [
+    "wallet",
+    "web3",
+    "ethereum",
+    "walletconnect",
+    "qora"
+  ],
+  "dependencies": {
+    "@qora/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": ">=3.3"
+  }
+}

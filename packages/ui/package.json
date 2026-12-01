@@ -1,0 +1,42 @@
+{
+  "name": "@qora/ui",
+  "version": "0.1.0",
+  "description": "Web Component connect modal, account button and QR code generator",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/foisalislambd/qora",
+    "directory": "packages/ui"
+  },
+  "keywords": [
+    "wallet",
+    "web3",
+    "ethereum",
+    "walletconnect",
+    "qora"
+  ],
+  "dependencies": {
+    "@qora/core": "workspace:*",
+    "@qora/utils": "workspace:*",
+    "@qora/registry": "workspace:*"
+  }
+}
