@@ -1,0 +1,16 @@
+# Normalise line endings
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Generated files: collapse in diffs, exclude from language stats
+pnpm-lock.yaml linguist-generated=true -diff
+packages/utils/src/ensip15/data.ts linguist-generated=true -diff

@@ -1,0 +1,30 @@
+name: Stale
+on:
+  schedule:
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          days-before-stale: 60
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: 'pinned,security,rfc,good first issue'
+          exempt-pr-labels: 'pinned,security,dependencies'
+          exempt-draft-pr: true
+          stale-issue-message: >-
+            This issue has had no activity for 60 days and is marked stale. It will be closed in 14 days
+            unless there is new activity. Comment if it is still relevant.
+          stale-pr-message: >-
+            This pull request has had no activity for 60 days and is marked stale. It will be closed in
+            14 days unless it is updated.
+          close-issue-reason: not_planned

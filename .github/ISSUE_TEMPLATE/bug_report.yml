@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in qora does not work as documented.
+title: '[bug]: '
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Security issues must not be filed here**; see [SECURITY.md](https://github.com/foisalislambd/qora/blob/main/SECURITY.md).
+        Never paste private keys, seed phrases or WalletConnect project ids.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - '@qora/core'
+        - '@qora/utils'
+        - '@qora/walletconnect'
+        - '@qora/connectors'
+        - '@qora/smart-account'
+        - '@qora/ui'
+        - '@qora/react'
+        - '@qora/vue'
+        - '@qora/svelte'
+        - '@qora/solana'
+        - '@qora/registry'
+        - '@qora/relay'
+        - example app / docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.2.0 or a commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Code, a repository link or steps. A failing test is ideal.
+      render: ts
+    validations:
+      required: true
+  - type: input
+    id: wallet
+    attributes:
+      label: Wallet(s) and connection type
+      placeholder: e.g. MetaMask mobile over WalletConnect, Rabby extension (EIP-6963)
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Browser / Node version, framework, bundler, OS.
+      placeholder: Chrome 131, Node 22.12, React 19, Vite 7, macOS 15
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Include `QoraError.details` and `cause` if present.
+      render: shell

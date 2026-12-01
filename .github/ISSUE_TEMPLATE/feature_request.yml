@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a new feature, wallet, chain or API.
+title: '[feature]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: The API or behaviour you would like. Code sketches welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds, or how other libraries (wagmi, AppKit, RainbowKit…) handle it.
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      options:
+        - label: I have read the project rules in CONTRIBUTING.md (no new runtime dependencies, no hand-rolled crypto, size budgets).
+          required: true
+        - label: I would be willing to open a pull request for this.

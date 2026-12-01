@@ -1,0 +1,52 @@
+# Labels applied to pull requests by .github/workflows/labeler.yml
+'pkg: connectors':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/connectors/**'
+'pkg: core':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/core/**'
+'pkg: react':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/react/**'
+'pkg: registry':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/registry/**'
+'pkg: relay':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/relay/**'
+'pkg: smart-account':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/smart-account/**'
+'pkg: solana':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/solana/**'
+'pkg: svelte':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/svelte/**'
+'pkg: ui':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/ui/**'
+'pkg: utils':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/utils/**'
+'pkg: vue':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/vue/**'
+'pkg: walletconnect':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/walletconnect/**'
+example:
+  - changed-files:
+      - any-glob-to-any-file: 'examples/**'
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['**/package.json', 'pnpm-lock.yaml']
+changeset:
+  - changed-files:
+      - any-glob-to-any-file: '.changeset/*.md'
