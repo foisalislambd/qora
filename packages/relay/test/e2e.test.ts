@@ -114,3 +114,27 @@ describe('WalletConnect v2 end-to-end over the qora relay', () => {
     await Promise.all([provider.client.destroy(), wallet.destroy()])
   })
 })
+
+describe('@qora/connectors walletConnect + @qora/core actions', () => {
+  it('connects through the config and signs via core actions', async () => {
+    const { createConfig, connect, getAccount, signMessage, switchChain, disconnect, mainnet, polygon } = await import('@qora/core')
+    const { walletConnect } = await import('@qora/connectors')
+    const wallet = await makeWallet()
+    const config = createConfig({
+      chains: [mainnet, polygon],
+      connectors: [walletConnect({ projectId: 'test-project', relayUrl, storage: memoryKV(), metadata: meta('dapp') })],
+      storage: null,
+      multiInjectedProviderDiscovery: false,
+    })
+    const wc = config.connectors[0]!
+    wc.emitter.on('message', ({ type, data }) => type === 'display_uri' && void wallet.pair({ uri: data as string }))
+    await connect(config, { connector: wc })
+    expect(getAccount(config)).toMatchObject({ address: ACCOUNT, chainId: 1, isConnected: true })
+    expect(await signMessage(config, { message: 'hi' })).toBe('0xsigned:0x6869')
+    await switchChain(config, { chainId: polygon.id })
+    expect(getAccount(config).chainId).toBe(137)
+    await disconnect(config)
+    expect(getAccount(config).isDisconnected).toBe(true)
+    await wallet.destroy()
+  })
+})
