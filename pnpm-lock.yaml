@@ -126,6 +126,12 @@ importers:
         specifier: workspace:*
         version: link:../walletconnect
 
+  packages/smart-account:
+    dependencies:
+      '@qora/utils':
+        specifier: workspace:*
+        version: link:../utils
+
   packages/solana: {}
 
   packages/svelte:

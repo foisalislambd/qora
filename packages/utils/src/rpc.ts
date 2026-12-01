@@ -4,13 +4,14 @@ export interface RpcRequest {
 }
 export type EIP1193RequestFn = <T = unknown>(args: RpcRequest) => Promise<T>
 
-export class RpcError extends Error {
-  code: number
+import { QoraError } from './errors.js'
+
+export class RpcError extends QoraError {
+  override name = 'RpcError'
+  declare code: number
   data?: unknown
   constructor(code: number, message: string, data?: unknown) {
-    super(message)
-    this.name = 'RpcError'
-    this.code = code
+    super(message, { code })
     this.data = data
   }
 }

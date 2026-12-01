@@ -1,3 +1,4 @@
+import { QoraError } from '@qora/utils'
 export interface JsonRpcRequest<P = unknown> {
   id: number
   jsonrpc: '2.0'
@@ -71,13 +72,12 @@ export const SDK_ERRORS = {
   SESSION_REQUEST_EXPIRED: { code: 8000, message: 'Session request expired.' },
 } as const
 
-export class WalletConnectError extends Error {
-  code: number
+export class WalletConnectError extends QoraError {
+  override name = 'WalletConnectError'
+  declare code: number
   data?: unknown
   constructor(code: number, message: string, data?: unknown) {
-    super(message)
-    this.name = 'WalletConnectError'
-    this.code = code
+    super(message, { code })
     this.data = data
   }
 }

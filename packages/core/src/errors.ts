@@ -1,13 +1,5 @@
-export class QoraError extends Error {
-  code?: number
-  cause?: unknown
-  constructor(message: string, opts: { code?: number; cause?: unknown } = {}) {
-    super(message)
-    this.name = 'QoraError'
-    this.code = opts.code
-    this.cause = opts.cause
-  }
-}
+import { QoraError } from '@qora/utils'
+export { QoraError, ProviderErrorCode, TimeoutError } from '@qora/utils'
 export class ConnectorNotConnectedError extends QoraError {
   constructor() {
     super('Connector not connected')
