@@ -129,6 +129,7 @@ export function createQora(options: QoraOptions): QoraInstance {
     },
   }
   current = inst
+  ;(globalThis as { __qora?: QoraInstance }).__qora = inst
   defineElements()
   if (!options.manualMount && typeof document !== 'undefined' && !document.querySelector('qora-modal')) {
     document.body.appendChild(document.createElement('qora-modal'))

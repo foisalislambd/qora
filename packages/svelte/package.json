@@ -39,5 +39,10 @@
   },
   "peerDependencies": {
     "svelte": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
   }
 }
