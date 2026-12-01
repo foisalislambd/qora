@@ -1,8 +1,28 @@
 {
   "name": "@qora/utils",
   "version": "0.1.0",
-  "description": "Zero-bloat Ethereum utilities: hex, keccak256, EIP-55, units, ABI, EIP-712, SIWE, JSON-RPC",
+  "description": "Zero-bloat Ethereum utilities: hex, keccak256, EIP-55, units, ABI, EIP-712, EIP-191, SIWE, RLP, EIP-7702 authorizations, local accounts, full ENSIP-15, JSON-RPC",
+  "keywords": [
+    "ethereum",
+    "abi",
+    "eip-712",
+    "siwe",
+    "ens",
+    "ensip-15",
+    "eip-7702",
+    "qora"
+  ],
   "license": "MIT",
+  "author": "Foisal Islam",
+  "homepage": "https://github.com/foisalislambd/qora/tree/main/packages/utils#readme",
+  "bugs": {
+    "url": "https://github.com/foisalislambd/qora/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foisalislambd/qora.git",
+    "directory": "packages/utils"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -11,35 +31,34 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./ensip15": {
       "types": "./dist/ensip15/index.d.ts",
-      "import": "./dist/ensip15/index.js"
-    }
+      "import": "./dist/ensip15/index.js",
+      "default": "./dist/ensip15/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit -p ../../tsconfig.json"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/foisalislambd/qora",
-    "directory": "packages/utils"
-  },
-  "keywords": [
-    "wallet",
-    "web3",
-    "ethereum",
-    "walletconnect",
-    "qora"
-  ],
   "dependencies": {
     "@noble/hashes": "^2.0.1",
     "@noble/curves": "^2.0.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

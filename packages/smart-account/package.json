@@ -2,31 +2,6 @@
   "name": "@qora/smart-account",
   "version": "0.1.0",
   "description": "ERC-4337 user operations (EntryPoint v0.6–v0.9), bundler + ERC-7677 paymaster clients, SimpleAccount, and EIP-7702 helpers",
-  "license": "MIT",
-  "type": "module",
-  "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "scripts": {
-    "build": "tsup",
-    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/foisalislambd/qora",
-    "directory": "packages/smart-account"
-  },
   "keywords": [
     "wallet",
     "web3",
@@ -36,7 +11,47 @@
     "account-abstraction",
     "qora"
   ],
+  "license": "MIT",
+  "author": "Foisal Islam",
+  "homepage": "https://github.com/foisalislambd/qora/tree/main/packages/smart-account#readme",
+  "bugs": {
+    "url": "https://github.com/foisalislambd/qora/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foisalislambd/qora.git",
+    "directory": "packages/smart-account"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
+  },
   "dependencies": {
     "@qora/utils": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

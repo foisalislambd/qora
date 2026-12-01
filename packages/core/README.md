@@ -21,3 +21,46 @@ await switchChain(config, { chainId: base.id })
 - **Connector plugin API**: implement `ConnectorImpl` and wrap with `createConnector(fn)`; add at runtime with `config.addConnector(fn)`.
 - **Actions**: `connect`, `disconnect`, `reconnect`, `getAccount`, `switchChain`, `addChain`, `getBalance`, `getBlockNumber`, `watchBlockNumber`, `call`, `readContract`, `multicall`, `estimateGas`, `getTransactionReceipt`, `waitForTransactionReceipt`, `signMessage`, `signTypedData`, `sendTransaction`, `writeContract`, `simulateContract`, `watchAsset`, `getEnsName`, `getEnsAddress`, `getEnsText`, `getEnsAvatar`, `signInWithEthereum`, `getCapabilities`, `sendCalls`, `getCallsStatus`, `waitForCallsStatus`, `showCallsStatus`.
 - **Testing**: `mock({ accounts, handlers })` connector.
+
+## ENS
+
+- `getEnsAddress`, `getEnsName`, `getEnsText`, `getEnsAvatar` and `getEnsResolver` go through the **ENS Universal Resolver**, with a fallback to the registry.
+- **EIP-3668 CCIP-Read** is built in, including the local batch gateway. Off-chain and L2 names such as `*.base.eth`, `*.cb.id` and `*.uni.eth` resolve with no extra setup.
+- `getEnsAddress(config, { name, coinType })` resolves ENSIP-11 multichain addresses (`toCoinType(chainId)`).
+- Names are normalised with full **ENSIP-15** (`@qora/utils/ensip15`). Pass `strict: true` to throw on invalid input.
+- Contract calls follow `OffchainLookup` reverts automatically. Turn this off with `createConfig({ ccipRead: false })` or per call with `call(config, { …, ccipRead: false })`.
+
+## Pluggable extensions: these need a provider
+
+qora runs no custody, liquidity or fiat infrastructure. The interfaces below let you plug one in:
+
+| Interface | Helpers | Included adapters |
+| --- | --- | --- |
+| `EmbeddedWalletProvider`: email / SMS / social / passkey login | `embeddedWallet(provider)` connector, `NotAuthenticatedError` | none. Wrap Privy, Dynamic, Magic, Web3Auth, Turnkey… |
+| `SwapProvider`: swaps and bridges | `getSwapQuote`, `executeSwap` (exact or max approval, expiry check) | `lifi()` (keyless public API, rate-limited) |
+| `OnrampProvider`: fiat to crypto | `openOnramp` (popup, https only) | `coinbaseOnramp({ getSessionToken })`. Needs your server and a CDP key. |
+
+```ts
+const config = createConfig({ chains, connectors: [injected(), embeddedWallet(myPrivyAdapter)] })
+const quote = await getSwapQuote(config, lifi(), { sellToken: NATIVE_TOKEN, buyToken: USDC, sellAmount: parseEther('0.01') })
+const { hash } = await executeSwap(config, { quote })
+```
+
+React: `useSwapQuote`, `useExecuteSwap`, `useOnramp`, `useEmbeddedLogin`.
+
+## Errors
+
+Everything thrown extends `QoraError` (`shortMessage`, `details`, `code`, `cause`, `walk()`):
+
+- `UserRejectedRequestError` (4001)
+- `ConnectorNotConnectedError`
+- `ProviderNotFoundError`
+- `ChainNotConfiguredError`
+- `SwitchChainError`
+- `RpcError`
+- `WalletConnectError`
+- `OffchainLookupError`
+- `SwapError`
+- `TimeoutError`
+
+`normalizeError(e)` maps raw provider errors onto these. `ProviderErrorCode` lists the EIP-1193 and EIP-1474 codes.

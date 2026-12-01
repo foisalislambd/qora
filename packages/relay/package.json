@@ -2,7 +2,24 @@
   "name": "@qora/relay",
   "version": "0.1.0",
   "description": "Self-hostable WalletConnect-compatible relay server (Node, zero deps)",
+  "keywords": [
+    "wallet",
+    "web3",
+    "ethereum",
+    "walletconnect",
+    "qora"
+  ],
   "license": "MIT",
+  "author": "Foisal Islam",
+  "homepage": "https://github.com/foisalislambd/qora/tree/main/packages/relay#readme",
+  "bugs": {
+    "url": "https://github.com/foisalislambd/qora/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foisalislambd/qora.git",
+    "directory": "packages/relay"
+  },
   "type": "module",
   "sideEffects": [
     "./dist/cli.js"
@@ -13,37 +30,32 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "qora-relay": "./dist/cli.js"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit -p ../../tsconfig.json",
     "start": "node dist/cli.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/foisalislambd/qora",
-    "directory": "packages/relay"
-  },
-  "keywords": [
-    "wallet",
-    "web3",
-    "ethereum",
-    "walletconnect",
-    "qora"
-  ],
   "dependencies": {
     "@qora/walletconnect": "workspace:*"
   },
-  "bin": {
-    "qora-relay": "./dist/cli.js"
-  },
-  "engines": {
-    "node": ">=20"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

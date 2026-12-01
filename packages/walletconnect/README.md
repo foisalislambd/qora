@@ -18,3 +18,42 @@ const { uri, approval } = await client.connect({ optionalNamespaces: { eip155: {
 const session = await approval()
 await client.request({ topic: session.topic, chainId: 'eip155:1', request: { method: 'personal_sign', params: ['0x68656c6c6f', address] } })
 ```
+
+## One-click auth (`wc_sessionAuthenticate`, SIWE + ReCaps)
+
+```ts
+const { uri, response } = await dapp.authenticate({
+  chains: ['eip155:1', 'eip155:8453'],
+  domain: location.host, uri: location.origin, nonce: crypto.randomUUID(),
+  statement: 'Sign in to Example',
+  methods: ['personal_sign', 'eth_sendTransaction'], // encoded as an EIP-5573 ReCap
+})
+const { auths, session } = await response() // CACAOs are verified (EIP-191, or EIP-1271 with `eip1271Call`)
+```
+
+If a wallet does not support one-click auth, it replies `WC_METHOD_UNSUPPORTED` or simply answers the fallback `wc_sessionPropose`. In both cases `response()` still resolves with a normal session.
+
+Wallet side:
+
+```ts
+wallet.on('session_authenticate', async ({ id, params, verifyContext }) => {
+  const payload = populateAuthPayload({ authPayload: params.authPayload, chains: ['eip155:1'], methods: ['personal_sign'] })
+  const iss = `did:pkh:eip155:1:${address}`
+  const sig = await signer.signMessage(formatAuthMessage(payload, iss))
+  await wallet.approveSessionAuthenticate({ id, auths: [buildAuthObject(payload, { t: 'eip191', s: sig }, iss)] })
+})
+```
+
+## Link Mode
+
+Set `metadata.redirect = { universal: 'https://app.example/wc', linkMode: true }` on both sides. Requests and responses then travel as `?wc_ev=<base64url envelope>&topic=…` universal links, with no relay hop. On page load, call `client.dispatchEnvelope(location.href)`. Pass `linkMode: { openUrl }` to control how outgoing links are opened (in React Native, for example).
+
+## Verify API
+
+In browsers, `verify` is on by default: the dApp registers an attestation with `verify.walletconnect.org` (v3, an ES256 JWT checked against the server's P-256 key, with a v1 fallback). The attestation travels with `irn_publish`. Wallets receive `verifyContext.verified.validation` as `VALID`, `INVALID` or `UNKNOWN`, plus `isScam`, on `session_proposal`, `session_request` and `session_authenticate`.
+
+## Relay client
+
+Topics are (re)subscribed with `irn_batchSubscribe`, in chunks of 500. Relays that do not support it fall back to per-topic subscribe. Pass `webSocket: (url) => new WebSocket(url)` on Node < 22.
+
+Tested against the real Reown relay with `REOWN_PROJECT_ID=… pnpm test:live`. Real mobile wallets have to be checked by hand: scan the example app's QR.

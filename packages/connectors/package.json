@@ -2,7 +2,24 @@
   "name": "@qora/connectors",
   "version": "0.1.0",
   "description": "Wallet connectors: injected (EIP-6963), WalletConnect, Coinbase Wallet, Safe",
+  "keywords": [
+    "wallet",
+    "web3",
+    "ethereum",
+    "walletconnect",
+    "qora"
+  ],
   "license": "MIT",
+  "author": "Foisal Islam",
+  "homepage": "https://github.com/foisalislambd/qora/tree/main/packages/connectors#readme",
+  "bugs": {
+    "url": "https://github.com/foisalislambd/qora/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foisalislambd/qora.git",
+    "directory": "packages/connectors"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -11,32 +28,30 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit -p ../../tsconfig.json"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/foisalislambd/qora",
-    "directory": "packages/connectors"
-  },
-  "keywords": [
-    "wallet",
-    "web3",
-    "ethereum",
-    "walletconnect",
-    "qora"
-  ],
   "dependencies": {
     "@qora/core": "workspace:*",
     "@qora/utils": "workspace:*",
     "@qora/walletconnect": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

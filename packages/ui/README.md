@@ -20,3 +20,9 @@ CSS variables: `--qora-accent`, `--qora-accent-fg`, `--qora-bg`, `--qora-fg`, `-
 **Headless**: `createController(config)` gives you `getWalletOptions()`, `connectWallet(option)` and a subscribable state (`view`, `uri`, `error`) to build any UI.
 
 **QR**: `qrSvg(text, { dots, image, ecc })` / `createQr(text)` — own encoder (byte mode, versions 1‑40, all ECC levels).
+
+**Wallet logos**: official logos are hot-linked from the WalletConnect explorer CDN, using the WalletConnect connector's `projectId` (or `walletImages: { projectId }`). `walletImages: false` shows monograms only and makes no third-party request. Installed EIP-6963 wallets always use the icon they announce, after a safe-URL check.
+
+```ts
+createQora({ config, walletImages: { size: 'md' } })
+```
