@@ -1,0 +1,23 @@
+# Two relay nodes sharing Redis, behind Caddy (WebSocket-aware load balancer).
+#   docker compose -f packages/relay/docker-compose.yml up --build
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s }
+  relay-a: &relay
+    build: { context: ../.., dockerfile: packages/relay/Dockerfile }
+    environment:
+      REDIS_URL: redis://redis:6379
+      NODE_ID: a
+      # PROJECT_IDS: your-project-id
+      # METRICS_TOKEN: change-me
+    depends_on: { redis: { condition: service_healthy } }
+  relay-b:
+    <<: *relay
+    environment: { REDIS_URL: "redis://redis:6379", NODE_ID: b }
+  lb:
+    image: caddy:2-alpine
+    ports: ["8787:8787"]
+    command: ["caddy", "reverse-proxy", "--from", ":8787", "--to", "relay-a:8787", "--to", "relay-b:8787"]
+    depends_on: [relay-a, relay-b]
