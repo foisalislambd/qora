@@ -253,7 +253,7 @@ export function defineElements() {
         }
         case 'qr': {
           const w = s.wallet!
-          const qr = s.uri ? qrSvg(s.uri, { dots: true, margin: 1, color: '#000' }) : '<div class="sk"></div>'
+          const qr = s.uri ? qrSvg(s.uri, { dots: true, margin: 2, color: '#000' }) : '<div class="sk"></div>'
           const mobileLink = isMobile() && w.entry?.mobile
           body =
             header(w.name, true) +

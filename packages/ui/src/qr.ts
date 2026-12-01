@@ -72,6 +72,8 @@ export interface QrCode {
   mask: number
   /** modules[y][x] — true = dark. */
   modules: boolean[][]
+  /** functionModules[y][x] — true for finder/alignment/timing/format/version modules. */
+  functionModules: boolean[][]
 }
 
 /** Encode text (UTF-8, byte mode) into a QR code matrix. */
@@ -299,7 +301,7 @@ export function createQr(text: string, opts: { ecc?: Ecc; minVersion?: number } 
   }
   applyMask(best)
   drawFormat(best)
-  return { version: ver, size, ecc, mask: best, modules: m }
+  return { version: ver, size, ecc, mask: best, modules: m, functionModules: fn }
 }
 
 export interface QrSvgOptions {
@@ -323,16 +325,17 @@ export function qrSvg(text: string, o: QrSvgOptions = {}): string {
   const hole = o.image ? Math.ceil(qr.size * (o.imageSize ?? 0.22)) | 1 : 0
   const h0 = Math.floor((qr.size - hole) / 2)
   const inHole = (x: number, y: number) => hole > 0 && x >= h0 - 1 && x <= h0 + hole && y >= h0 - 1 && y <= h0 + hole
-  const isFinder = (x: number, y: number) => (x < 7 && y < 7) || (x >= qr.size - 7 && y < 7) || (x < 7 && y >= qr.size - 7)
+  // Dots are drawn only for data modules; finder, alignment, timing and format modules stay square so
+  // every scanner (incl. strict ones such as jsQR / ZXing) locks on reliably.
   let d = ''
   for (let y = 0; y < qr.size; y++)
     for (let x = 0; x < qr.size; x++) {
       if (!qr.modules[y]![x] || inHole(x, y)) continue
       const X = x + margin
       const Y = y + margin
-      d += o.dots && !isFinder(x, y) ? `M${X + 0.5},${Y + 0.1}a.4.4 0 1 1 0 .8a.4.4 0 1 1 0-.8z` : `M${X},${Y}h1v1h-1z`
+      d += o.dots && !qr.functionModules[y]![x] ? `M${X + 0.5},${Y + 0.05}a.45.45 0 1 1 0 .9a.45.45 0 1 1 0-.9z` : `M${X},${Y}h1v1h-1z`
     }
   const bg = o.background ? `<rect width="${dim}" height="${dim}" fill="${o.background}"/>` : ''
   const img = o.image ? `<image href="${o.image.replace(/"/g, '&quot;')}" x="${h0 + margin}" y="${h0 + margin}" width="${hole}" height="${hole}"/>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges" role="img" aria-label="QR code">${bg}<path fill="${fg}" d="${d}"/>${img}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="${o.dots ? 'geometricPrecision' : 'crispEdges'}" role="img" aria-label="QR code">${bg}<path fill="${fg}" d="${d}"/>${img}</svg>`
 }
