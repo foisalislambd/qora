@@ -33,6 +33,7 @@
     "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",
+    "esbuild": "^0.25.12",
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
     "jsqr": "1.4.0",

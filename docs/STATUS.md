@@ -1,38 +1,33 @@
-# Status (v0.1.0)
+# Status (0.2.0, unreleased, not published to npm)
 
 ## Working and tested
 
-| Area | Notes | Tests |
+| Area | Notes | Evidence |
 | --- | --- | --- |
-| Core store | connect / disconnect / reconnect, multiple connections, account & chain events, `watchAccount`, persistence (local/cookie/memory/custom), late EIP‑6963 reconnect | `core.test.ts` |
-| Injected + EIP‑6963 | auto‑discovery, dedupe, `wallet_switchEthereumChain` with `wallet_addEthereumChain` fallback (4902), shim‑disconnect | `core.test.ts` + headless Chrome run |
-| Utils | hex, keccak256, EIP‑55, units, ABI (tuples, arrays, dynamic types), human‑readable ABI parser, EIP‑712, EIP‑191, ecrecover, SIWE create/parse/validate, namehash | Solidity‑docs ABI vector, EIP‑712 spec "Mail" vector, EIP‑55 vectors, namehash vectors |
-| Read actions | `getBalance` (native/ERC‑20), `readContract`, `multicall` (Multicall3), `estimateGas`, receipts + `waitForTransactionReceipt`, `watchBlockNumber`, ENS name/address/text/avatar | stubbed transport + live RPC in the example |
-| Wallet actions | `signMessage`, `signTypedData`, `sendTransaction`, `writeContract`, `simulateContract`, `watchAsset`, `signInWithEthereum` (EOA + ERC‑1271), EIP‑5792 `getCapabilities` / `sendCalls` / `getCallsStatus` / `waitForCallsStatus` / `showCallsStatus` | mock connector |
-| WalletConnect v2 (own) | pairing URI, type 0/1/2 envelopes, did:key + EdDSA JWT, relay client (reconnect, offline queue, resubscribe, ack, dedupe), Sign engine: propose / settle / request / event / update / extend / ping / delete, both dApp **and** wallet roles, session restore after reload, EIP‑1193 provider | RFC 7748 X25519, node:crypto cross‑checks for HKDF & ChaCha20‑Poly1305, RFC 8032 key, base58 vectors, **full end‑to‑end dApp↔wallet over `@qora/relay`** |
-| Relay server | RFC 6455 WebSocket server (no deps), JWT auth, projectId allow‑list, store‑and‑forward with TTL, per‑client token‑bucket rate limit, heartbeat, `/health`, Dockerfile, CLI | e2e tests |
-| UI | `<qora-modal>` (wallet list with installed/recent first, search, QR, deep links, connecting/error/get‑wallet/account/chain views), `<qora-button>` (address/ENS/avatar/balance/network), light/dark/auto, CSS variables, mobile bottom sheet, i18n en/bn/es/hi/zh, headless controller | QR decoded by jsQR at all ECC levels incl. version ≥ 7; headless test; Chrome screenshots in `docs/` |
-| Adapters | React hooks, Vue composables + plugin, Svelte stores | Vue & Svelte unit tests; React compiled by the example |
-| Solana | Wallet Standard registry (app‑ready / register‑wallet), connect (silent auto‑connect), signMessage, signTransaction, signAndSendTransaction, balance | `solana.test.ts` |
+| Core store and actions | connect / disconnect / reconnect, multiple connections, persistence, SSR, reads, contract calls, multicall, signing, transactions, SIWE (EOA + ERC-1271), EIP-5792 | `core.test.ts` |
+| ENS | Universal Resolver, **EIP-3668 CCIP-Read** (including the local batch gateway), ENSIP-11 coin types, avatar (https/ipfs/ar/data/NFT), registry fallback, full **ENSIP-15** | all 38,613 official ENSIP-15 vectors; CCIP unit tests; `live-ens.test.ts` (vitalik.eth, reverse lookup, jesse.base.eth) |
+| WalletConnect v2 (our own) | Pairing, sessions, every Sign method, dApp and wallet roles, EIP-1193 provider | crypto KATs; e2e over `@qora/relay`; **live over `wss://relay.walletconnect.org`** |
+| One-click auth | `wc_sessionAuthenticate`, CACAO + ReCaps, EIP-191 and EIP-1271 verification, request binding, fallback to propose | `auth.e2e.test.ts`; live Reown test |
+| Link Mode | Universal-link transport (type-2 envelopes for the first request) | `auth.e2e.test.ts` (end to end) |
+| Verify API | v3 attestation iframe + ES256 JWT, v1 fallback, `verifyContext` delivered to wallets | `auth.e2e.test.ts` (ES256-signed fixture through the relay) |
+| Batch subscribe | `irn_batchSubscribe` (chunks of 500, fallback) | e2e + live Reown |
+| Relay | RFC 6455 server, JWT auth, ack-based store-and-forward, **multi-node over Redis**, `/health`, `/ready`, `/metrics`, caps, graceful drain, Docker + compose | `e2e.test.ts`, `cluster.test.ts` (2 nodes + real Redis) |
+| Coinbase Smart Wallet | keys.coinbase.com popup protocol (P-256 ECDH + AES-GCM through WebCrypto); extension used when present | `coinbaseSmartWallet.test.ts` (protocol-faithful fake popup) |
+| Smart accounts | ERC-4337 v0.6–v0.9 hashes, bundler and ERC-7677 paymaster clients, SimpleAccount v0.7, Simple7702Account v0.8/0.9, EIP-7702 authorizations and type-4 transactions | vectors cross-checked with viem; full send pipeline against a mock bundler |
+| Wallet logos | Official logos from the WalletConnect explorer CDN (`imageId` per wallet); nothing redistributed | registry/headless tests; screenshots |
+| UI | Modal and button, light/dark, mobile bottom sheet, i18n, headless controller, QR (including dot style) | jsQR decodes; headless Chrome screenshots (`scripts/screenshots.mjs`) decode the live QR |
+| Extensions | `embeddedWallet()` (email/social), `SwapProvider` + `executeSwap` + `lifi()`, `OnrampProvider` + `coinbaseOnramp()` | `extensions.test.ts`; live LI.FI quote |
+| Adapters | React hooks, Vue composables, Svelte stores | unit tests; the React example builds |
+| Tooling | CI (Node 22/24): build, typecheck, ESLint, Prettier, publint, tests with a Redis service, size-limit, example build; secret-gated live job; changesets (version only) | `.github/workflows` |
 
-## Partial / not yet implemented
+## Not production-ready yet, and why
 
-- **Interop with real mobile wallets over `wss://relay.walletconnect.org` is not yet verified** — the protocol follows the spec and passes our own end‑to‑end tests, but needs a real `projectId` and a real wallet (MetaMask/Trust/Rainbow mobile) to confirm. This is the #1 next step.
-- WalletConnect extras: `wc_sessionAuthenticate` (one‑click auth / CACAO), Link Mode, Verify API attestation, `irn_batchSubscribe` in the client, Notify/Push.
-- Coinbase Wallet: extension/in‑app browser only. The Coinbase **Smart Wallet** popup protocol (keys.coinbase.com) is not implemented; on mobile use WalletConnect deep link (`cbwallet://`).
-- ENS: no CCIP‑Read / ENSIP‑10 wildcard resolution; name normalisation is simplified (NFC + lowercase, not full ENSIP‑15); NFT avatars via the ENS metadata service.
-- Smart accounts: EIP‑5792 is supported; EIP‑4337 bundler / EIP‑7702 helpers are not.
-- UI: no email/social login, swaps or on‑ramp (by design for now); transaction toasts not built; registry entries use monogram icons (no bundled logos).
-- React data layer is a small built‑in cache, not TanStack Query.
-- Relay: single node, in‑memory; no Redis/cluster, no push notifications.
-- Not published to npm yet (scope `@qora`).
-
-## Roadmap
-
-1. Test against live Reown relay + MetaMask/Trust/Rainbow mobile; fix any interop gaps.
-2. `wc_sessionAuthenticate` + SIWX, Link Mode.
-3. Coinbase Smart Wallet protocol; EIP‑4337/7702 helpers.
-4. ENSIP‑10/CCIP‑Read, full ENSIP‑15.
-5. Wallet logos in registry (hosted), transaction toasts, more locales.
-6. Relay: Redis‑backed mailbox, horizontal scaling, push.
-7. Publish `@qora/*` with changesets; docs site.
+- **Real mobile wallets are not verified from CI or the build box.** Our client pairs, settles, signs and runs one-click auth with **our own wallet implementation over the real Reown relay**. A physical phone (MetaMask, Trust, Rainbow…) can't be driven from a headless box, so scanning the example's QR with real wallets is still a manual step.
+- **Coinbase Smart Wallet** is tested only against a fake popup. The real keys.coinbase.com needs a user gesture and a passkey.
+- **Verify API**: the v3 flow is implemented to spec but tested only with a locally signed attestation. Live `verify.walletconnect.org` attestations need a browser on a registered domain.
+- **Smart accounts**: no live bundler or paymaster submission in CI, because that needs a vendor API key and funded accounts. Hash and serialisation vectors match viem.
+- **Email/social login, swaps and on-ramp** are interfaces only, plus the keyless LI.FI adapter and a Coinbase Onramp URL builder that needs your backend. Each needs a provider account.
+- **Relay**: Redis-backed horizontal scaling is tested with 2 nodes on one host. It has no push notifications, and no load or soak testing has been done. Third-party mobile wallets only use the WalletConnect relay anyway.
+- **Not audited.** No third-party security audit has been done. Do not hold significant value behind it yet.
+- **Not published** to npm. This is deliberate; see CONTRIBUTING.
+- The React data layer is a small built-in cache, not TanStack Query. Transaction toasts are not built.

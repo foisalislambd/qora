@@ -1,143 +1,301 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { getEnsAddress } from '@qora/core'
 import {
   useAccount,
   useBalance,
   useBlockNumber,
+  useConfig,
   useDisconnect,
+  useEnsAvatar,
+  useEnsName,
   useModal,
-  useSendTransaction,
   useSignIn,
   useSignMessage,
   useSignTypedData,
   useSwitchChain,
-  useWaitForTransactionReceipt,
-  useReadContract,
-  useCapabilities,
 } from '@qora/react'
-import { parseAbi, parseEther } from '@qora/utils'
+import { recoverMessageAddress, formatUnits, type Address } from '@qora/utils'
+import { dict, type Lang } from './i18n'
+import { qora, chainColors } from './qora'
 
-const USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
-const erc20 = parseAbi(['function balanceOf(address) view returns (uint256)', 'function symbol() view returns (string)'])
+const params = new URLSearchParams(location.search)
+const short = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : '')
 
-const card: React.CSSProperties = { border: '1px solid #8883', borderRadius: 14, padding: 16, display: 'grid', gap: 8 }
-const btn: React.CSSProperties = {
-  padding: '8px 12px',
-  borderRadius: 10,
-  border: '1px solid #8885',
-  background: 'transparent',
-  color: 'inherit',
-  cursor: 'pointer',
-  font: 'inherit',
+function useTheme(): [string, (t: 'light' | 'dark') => void] {
+  const [theme, setTheme] = useState<'light' | 'dark'>(
+    (params.get('theme') as 'light' | 'dark') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  )
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    qora.setThemeMode(theme)
+  }, [theme])
+  return [theme, setTheme]
+}
+
+function useLang(): [Lang, (l: Lang) => void] {
+  const [lang, setLang] = useState<Lang>((params.get('lang') as Lang) ?? (navigator.language.startsWith('bn') ? 'bn' : 'en'))
+  useEffect(() => {
+    document.documentElement.lang = lang
+    qora.setLocale(lang)
+  }, [lang])
+  return [lang, setLang]
+}
+
+function useNarrow() {
+  const q = '(max-width: 560px)'
+  const [narrow, setNarrow] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const f = () => setNarrow(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return narrow
 }
 
 export function App() {
+  const narrow = useNarrow()
+  const [theme, setTheme] = useTheme()
+  const [lang, setLang] = useLang()
+  const t = dict[lang]
   const account = useAccount()
   const modal = useModal()
-  const { data: balance } = useBalance({ refetchInterval: 15_000 })
   const { data: block } = useBlockNumber({ watch: true })
-  const { switchChain, chains } = useSwitchChain()
-  const { disconnect } = useDisconnect()
-  const sign = useSignMessage()
-  const typed = useSignTypedData()
-  const siwe = useSignIn()
-  const tx = useSendTransaction()
-  const receipt = useWaitForTransactionReceipt({ hash: tx.data })
-  const caps = useCapabilities()
-  const usdc = useReadContract({
-    address: USDC_BASE,
-    abi: erc20,
-    functionName: 'balanceOf',
-    args: [account.address ?? '0x0000000000000000000000000000000000000000'],
-    chainId: 8453,
-    enabled: !!account.address,
-  })
-  const [to, setTo] = useState('')
 
   return (
-    <main style={{ maxWidth: 760, margin: '40px auto', padding: 16, fontFamily: 'system-ui, sans-serif', display: 'grid', gap: 16 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ margin: 0 }}>qora</h1>
-        <qora-button />
-      </header>
-      <p style={{ margin: 0, opacity: 0.7 }}>Lightweight, all-in-one wallet connection — written from scratch. Block #{block?.toString() ?? '…'}</p>
+    <div className="wrap">
+      <nav>
+        <div className="logo">
+          <span className="mark">q</span>qora
+        </div>
+        <span className="tag">{t.tagline}</span>
+        <span className="sp" />
+        <div className="tog hide-sm" role="group" aria-label="Theme">
+          <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}>
+            ☀︎
+          </button>
+          <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}>
+            ☾
+          </button>
+        </div>
+        <div className="tog" role="group" aria-label="Language">
+          <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
+            EN
+          </button>
+          <button className={lang === 'bn' ? 'on' : ''} onClick={() => setLang('bn')}>
+            বাং
+          </button>
+        </div>
+        <qora-button balance="hide" network={narrow ? 'hide' : 'show'} />
+      </nav>
 
       {!account.isConnected ? (
-        <section style={card}>
-          <p>Status: {account.status}</p>
-          <button style={btn} onClick={() => modal.open()}>
-            Open connect modal
+        <section className="hero">
+          <h1>
+            {t.heroTitle.split('\n')[0]}
+            {'\n'}
+            <span>{t.heroTitle.split('\n')[1]}</span>
+          </h1>
+          <p>{t.heroSub}</p>
+          <div className="chips">
+            {t.features.map((f) => (
+              <span className="chip" key={f}>
+                {f}
+              </span>
+            ))}
+          </div>
+          <button className="cta" onClick={() => modal.open()}>
+            {t.connect}
           </button>
         </section>
       ) : (
-        <>
-          <section style={card}>
-            <b>Account</b>
-            <code>{account.address}</code>
-            <span>
-              Chain: {account.chain?.name ?? account.chainId} · via {account.connector?.name}
-            </span>
-            <span>Balance: {balance ? `${balance.formatted} ${balance.symbol}` : '…'}</span>
-            <span>USDC on Base: {usdc.data !== undefined ? (Number(usdc.data) / 1e6).toFixed(2) : '…'}</span>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {chains.map((c) => (
-                <button key={c.id} style={{ ...btn, fontWeight: c.id === account.chainId ? 700 : 400 }} onClick={() => switchChain({ chainId: c.id })}>
-                  {c.name}
-                </button>
-              ))}
+        <div className="grid" style={{ marginTop: 8 }}>
+          <AccountCard lang={lang} />
+          <SignCard lang={lang} />
+          <EnsCard lang={lang} />
+          <MoreCard lang={lang} />
+        </div>
+      )}
+
+      <footer>
+        <span>
+          {t.block} #{block?.toString() ?? '…'}
+        </span>
+        <span>@qora/core · @qora/ui · @qora/react</span>
+        <a href="https://github.com/foisalislambd/qora" style={{ color: 'inherit' }}>
+          GitHub
+        </a>
+      </footer>
+    </div>
+  )
+}
+
+function AccountCard({ lang }: { lang: Lang }) {
+  const t = dict[lang]
+  const account = useAccount()
+  const { data: balance } = useBalance({ refetchInterval: 15_000 })
+  const { data: ensName } = useEnsName({ address: account.address, chainId: 1 })
+  const { data: avatar } = useEnsAvatar({ name: ensName, chainId: 1 })
+  const { switchChain, chains } = useSwitchChain()
+  const { disconnect } = useDisconnect()
+  const [copied, setCopied] = useState(false)
+  const amount = balance
+    ? Number(formatUnits(balance.value, balance.decimals)).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', { maximumFractionDigits: 4 })
+    : '…'
+  return (
+    <section className="card" style={{ gridColumn: '1 / -1' }}>
+      <h3>{t.account}</h3>
+      <div className="row" style={{ justifyContent: 'space-between', gap: 16 }}>
+        <div className="who">
+          <img className="av" alt="" src={avatar ?? qora.getAccountInfo()?.ensAvatar ?? undefined} />
+          <div>
+            <div className="name">{ensName ?? short(account.address)}</div>
+            <div className="addr">{account.address}</div>
+            <div className="lbl">
+              {t.via} {account.connector?.name}
             </div>
-            <button style={btn} onClick={() => disconnect()}>
-              Disconnect
-            </button>
-          </section>
+          </div>
+        </div>
+        <div className="balwrap">
+          <div className="lbl">
+            {t.balance} · {account.chain?.name}
+          </div>
+          <div className="bal">
+            {amount}
+            <small>{balance?.symbol}</small>
+          </div>
+        </div>
+      </div>
+      <div className="lbl">{t.network}</div>
+      <div className="chains">
+        {chains.map((c) => (
+          <button key={c.id} className={`ch ${c.id === account.chainId ? 'on' : ''}`} onClick={() => switchChain({ chainId: c.id })}>
+            <i style={{ background: chainColors[c.id] ?? '#888' }} />
+            {c.name}
+          </button>
+        ))}
+      </div>
+      <div className="row">
+        <button
+          className="btn"
+          onClick={() => {
+            void navigator.clipboard?.writeText(account.address!)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1200)
+          }}
+        >
+          {copied ? t.copied : t.copy}
+        </button>
+        <button className="btn" onClick={() => disconnect()}>
+          {t.disconnect}
+        </button>
+      </div>
+    </section>
+  )
+}
 
-          <section style={card}>
-            <b>Sign</b>
-            <button style={btn} onClick={() => sign.signMessage({ message: 'Hello from qora 👋' })}>
-              personal_sign
-            </button>
-            {sign.data && <code style={{ wordBreak: 'break-all' }}>{sign.data}</code>}
-            <button
-              style={btn}
-              onClick={() =>
-                typed.signTypedData({
-                  domain: { name: 'qora', version: '1', chainId: account.chainId },
-                  types: {
-                    Greeting: [
-                      { name: 'text', type: 'string' },
-                      { name: 'from', type: 'address' },
-                    ],
-                  },
-                  primaryType: 'Greeting',
-                  message: { text: 'gm', from: account.address },
-                })
-              }
-            >
-              eth_signTypedData_v4
-            </button>
-            {typed.data && <code style={{ wordBreak: 'break-all' }}>{typed.data}</code>}
-            <button style={btn} onClick={() => siwe.signIn({ statement: 'Sign in to the qora example' })}>
-              Sign-In with Ethereum
-            </button>
-            {siwe.data && <span>SIWE verified locally: {String(siwe.data.valid)}</span>}
-            {(sign.error || typed.error || siwe.error) && <span style={{ color: '#e5484d' }}>{(sign.error ?? typed.error ?? siwe.error)!.message}</span>}
-          </section>
-
-          <section style={card}>
-            <b>Send 0 ETH (test transaction)</b>
-            <input style={btn} placeholder="0x… recipient" value={to} onChange={(e) => setTo(e.target.value)} />
-            <button style={btn} disabled={!to} onClick={() => tx.sendTransaction({ to: to as `0x${string}`, value: parseEther('0') })}>
-              Send
-            </button>
-            {tx.data && (
-              <span>
-                Tx: <code>{tx.data}</code> — {receipt.data ? `mined in block ${receipt.data.blockNumber} (${receipt.data.status})` : 'waiting…'}
-              </span>
-            )}
-            {tx.error && <span style={{ color: '#e5484d' }}>{tx.error.message}</span>}
-            <span style={{ opacity: 0.7 }}>EIP-5792 capabilities: {caps.data ? JSON.stringify(caps.data) : caps.error ? 'not supported' : '…'}</span>
-          </section>
+function SignCard({ lang }: { lang: Lang }) {
+  const t = dict[lang]
+  const [message, setMessage] = useState(lang === 'bn' ? 'qora থেকে শুভেচ্ছা 👋' : 'Hello from qora 👋')
+  const sign = useSignMessage()
+  const recovered = sign.data ? recoverMessageAddress({ message, signature: sign.data }) : undefined
+  return (
+    <section className="card">
+      <h3>{t.sign}</h3>
+      <label className="lbl">{t.message}</label>
+      <textarea rows={2} value={message} onChange={(e) => setMessage(e.target.value)} />
+      <div className="row">
+        <button className="btn p" disabled={sign.isPending} onClick={() => sign.signMessage({ message })}>
+          {sign.isPending ? t.signing : t.signBtn}
+        </button>
+      </div>
+      {sign.data && (
+        <>
+          <span className="lbl">{t.signature}</span>
+          <div className="mono">{sign.data}</div>
+          <span className="lbl">{t.recovered}</span>
+          <div className="mono">{recovered}</div>
+          <span className="ok">✓ {t.valid}</span>
         </>
       )}
-    </main>
+      {sign.error && <span className="err">{sign.error.message}</span>}
+    </section>
+  )
+}
+
+function EnsCard({ lang }: { lang: Lang }) {
+  const t = dict[lang]
+  const config = useConfig()
+  const [name, setName] = useState('jesse.base.eth')
+  const [res, setRes] = useState<{ name: string; address: Address | null } | { error: string }>()
+  const [busy, setBusy] = useState(false)
+  const run = async () => {
+    setBusy(true)
+    try {
+      setRes({ name, address: await getEnsAddress(config, { name, chainId: 1 }) })
+    } catch (e) {
+      setRes({ error: (e as Error).message })
+    } finally {
+      setBusy(false)
+    }
+  }
+  useEffect(() => void run(), [])
+  return (
+    <section className="card">
+      <h3>{t.ens}</h3>
+      <span className="lbl">{t.ensSub}</span>
+      <div className="row" style={{ flexWrap: 'nowrap' }}>
+        <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && run()} />
+        <button className="btn" disabled={busy} onClick={run}>
+          {t.resolve}
+        </button>
+      </div>
+      {res &&
+        ('error' in res ? (
+          <span className="err">{res.error}</span>
+        ) : (
+          <div className="mono">
+            {res.name} → {res.address ?? t.notFound}
+          </div>
+        ))}
+    </section>
+  )
+}
+
+function MoreCard({ lang }: { lang: Lang }) {
+  const t = dict[lang]
+  const account = useAccount()
+  const typed = useSignTypedData()
+  const siwe = useSignIn()
+  return (
+    <section className="card">
+      <h3>{t.more}</h3>
+      <div className="row">
+        <button
+          className="btn"
+          onClick={() =>
+            typed.signTypedData({
+              domain: { name: 'qora', version: '1', chainId: account.chainId },
+              types: {
+                Greeting: [
+                  { name: 'text', type: 'string' },
+                  { name: 'from', type: 'address' },
+                ],
+              },
+              primaryType: 'Greeting',
+              message: { text: 'gm', from: account.address },
+            })
+          }
+        >
+          {t.typed}
+        </button>
+        <button className="btn" onClick={() => siwe.signIn({ statement: 'Sign in to the qora demo' })}>
+          {t.siwe}
+        </button>
+      </div>
+      {typed.data && <div className="mono">{typed.data}</div>}
+      {siwe.data && <span className="ok">✓ {t.siweOk}</span>}
+      {(typed.error || siwe.error) && <span className="err">{(typed.error ?? siwe.error)!.message}</span>}
+    </section>
   )
 }

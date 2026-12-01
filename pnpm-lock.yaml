@@ -29,6 +29,9 @@ importers:
       '@types/react':
         specifier: ^19.1.0
         version: 19.3.3
+      esbuild:
+        specifier: ^0.25.12
+        version: 0.25.12
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)

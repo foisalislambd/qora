@@ -2,32 +2,57 @@
 
 **qora** is a lightweight, all‑in‑one wallet connection toolkit for web3 apps — an open alternative to Reown AppKit / RainbowKit, written **from scratch** in TypeScript.
 
-- **Own WalletConnect v2 implementation** — pairing URIs, X25519 + HKDF + ChaCha20‑Poly1305 envelopes, did:key/JWT relay auth, relay WebSocket client, full session lifecycle. No `@walletconnect/*` or `@reown/*` code.
-- **Every wallet**: injected extensions via **EIP‑6963** auto‑discovery, **mobile wallets** via WalletConnect (QR + deep links), Coinbase Wallet, Safe Apps, Solana via the **Wallet Standard**.
-- **Tiny & tree‑shakable**: the minimal core (config + injected + connect + account) is **~7.8 kB** min+brotli. Every package is ESM with `sideEffects: false`.
-- **Only three runtime dependencies**, all audited & zero‑dep: `@noble/hashes`, `@noble/curves`, `@noble/ciphers` (we never hand‑roll crypto).
-- **Framework‑agnostic** core + Web Component UI, with React, Vue and Svelte adapters, and a headless mode.
-- **Self‑hostable relay** (`@qora/relay`) for the day you ship your own wallet.
+- **Our own WalletConnect v2 implementation**:
+  - pairing URIs, X25519 + HKDF + ChaCha20-Poly1305 envelopes, did:key/JWT relay auth and the full session lifecycle;
+  - **one-click auth** (`wc_sessionAuthenticate`, SIWE + ReCaps), **Link Mode**, the **Verify API** and `irn_batchSubscribe`.
 
-![connect modal](docs/modal.png)
+  It contains no `@walletconnect/*` or `@reown/*` code. It has been tested live against `wss://relay.walletconnect.org`.
+- **Every wallet**:
+  - injected extensions through **EIP-6963** auto-discovery;
+  - **mobile wallets** through WalletConnect (QR + deep links), with official logos;
+  - the **Coinbase Smart Wallet** (passkey popup) and the Coinbase extension;
+  - Safe Apps;
+  - Solana through the **Wallet Standard**.
+- **Smart accounts**:
+  - ERC-4337 user operations (EntryPoint v0.6 to v0.9), bundler and ERC-7677 paymaster clients;
+  - SimpleAccount and **EIP-7702** Simple7702Account;
+  - EIP-5792 `wallet_sendCalls`.
+- **ENS**:
+  - Universal Resolver and **EIP-3668 CCIP-Read**, so off-chain and L2 names such as `*.base.eth` resolve;
+  - ENSIP-11 multichain addresses;
+  - full **ENSIP-15** normalisation, passing all 38,613 official vectors.
+- **Tiny and tree-shakable.** The minimal core (config + injected + connect + account) is **about 9.2 kB** min+brotli. Every package is ESM with `sideEffects: false`.
+- **Only three runtime dependencies**, all audited and themselves dependency-free: `@noble/hashes`, `@noble/curves` and `@noble/ciphers`. Crypto is never hand-rolled; WebCrypto is used where appropriate.
+- **Framework-agnostic** core and Web Component UI (themes, i18n en/bn/es/hi/zh), plus React, Vue and Svelte adapters and a headless mode.
+- **Self-hostable relay** (`@qora/relay`): multi-node with Redis, health checks and Prometheus metrics.
+- **Pluggable** interfaces for email/social login, swaps (LI.FI adapter included) and fiat on-ramps. Each needs a provider you choose.
+
+| Connect modal | Connected (ENS, balance, chain switcher) |
+| --- | --- |
+| ![connect modal](docs/modal.png) | ![account](docs/account.png) |
+
+| Dark | Mobile | Bangla |
+| --- | --- | --- |
+| ![dark](docs/screenshots/02-connect-modal-dark.png) | ![mobile](docs/screenshots/11-mobile-connected.png) | ![bangla](docs/screenshots/13-bangla-connected.png) |
 
 ## Packages
 
 | Package | What it does | Size¹ |
 | --- | --- | --- |
-| [`@qora/core`](packages/core) | Store, typed events, storage + auto‑reconnect, chain registry, injected/EIP‑6963 & mock connectors, all actions | 7.8 kB minimal / 27 kB all |
-| [`@qora/utils`](packages/utils) | hex/bytes, keccak256, EIP‑55, units, ABI encode/decode + human‑readable ABI, EIP‑712, EIP‑191, signature recovery, SIWE (EIP‑4361), ENS namehash, JSON‑RPC transport (batch/retry/fallback) | 21 kB all |
-| [`@qora/walletconnect`](packages/walletconnect) | From‑scratch WalletConnect v2: crypto envelopes, URI, did:key JWT, relay client, Sign engine (dApp **and** wallet roles), EIP‑1193 provider | 25 kB |
-| [`@qora/connectors`](packages/connectors) | `walletConnect()`, `coinbaseWallet()`, `safe()` (+ re‑exports `injected`, `mock`) | 28 kB with WC |
-| [`@qora/ui`](packages/ui) | `<qora-modal>` and `<qora-button>` Web Components, own QR generator, themes, i18n (en/bn/es/hi/zh), headless controller | 17.6 kB |
-| [`@qora/react`](packages/react) | Hooks: `useAccount`, `useConnect`, `useBalance`, `useSignMessage`, `useWriteContract`, `useSendCalls`, `useSignIn`… | 1.3 kB minimal |
-| [`@qora/vue`](packages/vue) | Composables + `QoraPlugin` | 7.9 kB |
-| [`@qora/svelte`](packages/svelte) | Svelte stores (`account`, `chainId`, `balance`) | 6.4 kB |
-| [`@qora/solana`](packages/solana) | Solana via Wallet Standard: discover, connect, sign message/tx, sign & send | 1.7 kB |
-| [`@qora/registry`](packages/registry) | Wallet metadata JSON (rdns, deep links, downloads) + remote loader | 1.5 kB |
-| [`@qora/relay`](packages/relay) | Zero‑dep Node WebSocket relay compatible with our client (store‑and‑forward, TTL, rate limiting) + Dockerfile | server |
+| [`@qora/core`](packages/core) | Store, typed events, storage + auto-reconnect, chain registry, injected/EIP-6963 and mock connectors, every action, ENS with CCIP-Read, the extension interfaces (login, swap, on-ramp), the error hierarchy | 9.2 kB minimal / 31 kB all |
+| [`@qora/utils`](packages/utils) | hex/bytes, keccak256, EIP-55, units, ABI + human-readable ABI, EIP-712, EIP-191, recovery, SIWE, RLP, EIP-7702 authorizations, local accounts, JSON-RPC transports. Full ENSIP-15 in `@qora/utils/ensip15` | 22 kB all · ensip15 18 kB |
+| [`@qora/walletconnect`](packages/walletconnect) | From-scratch WalletConnect v2: envelopes, URIs, did:key JWT, relay client, Sign engine (dApp **and** wallet roles), one-click auth, Link Mode, Verify, EIP-1193 provider | 37.7 kB |
+| [`@qora/connectors`](packages/connectors) | `walletConnect()`, `coinbaseWallet()` (extension + Smart Wallet), `safe()` | 38.8 kB with WC · 8 kB Coinbase |
+| [`@qora/smart-account`](packages/smart-account) | ERC-4337 (v0.6–v0.9), bundler and paymaster clients, SimpleAccount, Simple7702Account, EIP-7702 type-4 transactions | 23.9 kB |
+| [`@qora/ui`](packages/ui) | `<qora-modal>` / `<qora-button>` Web Components, our own QR encoder, themes, i18n, headless controller, official wallet logos | 20.6 kB |
+| [`@qora/react`](packages/react) | Hooks: `useAccount`, `useConnect`, `useBalance`, `useSignMessage`, `useWriteContract`, `useSendCalls`, `useSignIn`, `useSwapQuote`… | 1.5 kB minimal / 26 kB all |
+| [`@qora/vue`](packages/vue) | Composables + `QoraPlugin` | 9.5 kB |
+| [`@qora/svelte`](packages/svelte) | Svelte stores | 7.7 kB |
+| [`@qora/solana`](packages/solana) | Solana through the Wallet Standard | 1.7 kB |
+| [`@qora/registry`](packages/registry) | Wallet metadata (rdns, deep links, explorer logo ids) + remote loader | 2.8 kB |
+| [`@qora/relay`](packages/relay) | Zero-dependency Node WebSocket relay: store-and-forward, Redis cluster, `/health` `/ready` `/metrics`, Docker + compose | server |
 
-¹ `pnpm size` — minified + brotli, including dependencies (adapters exclude their framework).
+¹ From `pnpm size`: minified + brotli, including dependencies. Adapters exclude their framework. Budgets are enforced in CI.
 
 ## Quick start
 
@@ -109,14 +134,17 @@ const { message, signature, valid } = await signInWithEthereum(config, { stateme
 pnpm install
 pnpm build          # tsup, all packages (ESM + d.ts)
 pnpm typecheck      # tsc over the whole monorepo
-pnpm test           # vitest: known-answer crypto vectors, ABI/EIP-712 vectors, QR decoded by jsQR, WC end-to-end via our relay
+pnpm lint           # ESLint; pnpm format:check (Prettier); pnpm lint:pkg (publint)
+pnpm test           # vitest: known-answer vectors, QR decoded by jsQR, WC dApp↔wallet via our relay, 2-node Redis relay cluster
+pnpm test:live      # opt-in: real Reown relay (needs REOWN_PROJECT_ID), ENS mainnet, LI.FI quote
+node scripts/screenshots.mjs   # headless-Chrome run of the example with an EIP-6963 mock wallet
 pnpm size           # size-limit report
 pnpm build:example  # examples/react-app (Vite + React)
 pnpm --filter qora-example-react dev
 pnpm --filter @qora/relay start   # local relay on ws://localhost:8787
 ```
 
-Releases use [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, `pnpm version-packages`). Packages are not published yet.
+Releases use [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, `pnpm version-packages`). **Packages are not published to npm yet.** See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Status
 
@@ -124,4 +152,4 @@ See [docs/STATUS.md](docs/STATUS.md) for what is complete, what is partial, and 
 
 ## License
 
-MIT
+[MIT](LICENSE). Wallet logos are trademarks of their owners. They are loaded from the WalletConnect explorer CDN at runtime, not redistributed (see `packages/registry`).
