@@ -22,7 +22,8 @@
   ],
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
+    "typecheck": "tsc --noEmit -p ../../tsconfig.json",
+    "start": "node dist/cli.js"
   },
   "repository": {
     "type": "git",
