@@ -71,7 +71,6 @@ function published(name, version) {
   }
 }
 
-let failures = 0
 for (const { dir, json } of ordered) {
   const name = rename(json.name)
   const version = json.version
@@ -101,8 +100,8 @@ for (const { dir, json } of ordered) {
     run('npm', npmArgs, root, true)
     console.log(`New tag: ${name}@${version}`)
   } catch {
-    failures++
-    console.error(`FAILED ${name}@${version}`)
+    // Stop at the first failure: later packages depend on earlier ones.
+    console.error(`FAILED ${name}@${version}; stopping`)
+    process.exit(1)
   }
 }
-process.exit(failures ? 1 : 0)
