@@ -3,7 +3,8 @@ import {
   type WriteContractParameters, type SendTransactionParameters, type Call, connect, disconnect, getAccount, getBalance, getBlockNumber,
   getEnsAvatar, getEnsName, readContract, reconnect, sendCalls, sendTransaction, signInWithEthereum, signMessage, signTypedData,
   switchChain, waitForTransactionReceipt, watchAccount, watchBlockNumber, watchChainId, watchConnectors, writeContract, getCapabilities,
-  type SignInParameters,
+  type SignInParameters, type SwapProvider, type SwapQuoteRequest, type SwapQuote, type OnrampProvider, type OnrampParams,
+  type EmbeddedWalletProvider, type AuthMethod, getSwapQuote, executeSwap, openOnramp,
 } from '@qora/core'
 import type { Address, Hex, TypedData } from '@qora/utils'
 import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -235,4 +236,45 @@ export function useModal() {
     const get = () => (globalThis as { __qora?: { open(v?: string): void; close(): void } }).__qora
     return { open: (view?: string) => get()?.open(view), close: () => get()?.close() }
   }, [])
+}
+
+/* ---------- Pluggable extensions (need a provider: see @qora/core extensions) ---------- */
+
+/** Live swap quote from a SwapProvider (e.g. `lifi()`); refetches every 15s. */
+export function useSwapQuote(provider: SwapProvider | undefined, req: Partial<Omit<SwapQuoteRequest, 'taker'>> & { taker?: Address }, opts: { refetchInterval?: number } = {}) {
+  const config = useConfig()
+  const enabled = !!provider && !!req.sellToken && !!req.buyToken && !!req.sellAmount && req.sellAmount > 0n
+  return useQuery(['swapQuote', provider?.id, req], () => getSwapQuote(config, provider!, req as SwapQuoteRequest), { enabled, refetchInterval: opts.refetchInterval ?? 15_000 })
+}
+
+export function useExecuteSwap() {
+  const config = useConfig()
+  const m = useMutation((p: { quote: SwapQuote; approval?: 'exact' | 'max' | 'skip' }) => executeSwap(config, p))
+  return { ...m, executeSwap: m.mutate, executeSwapAsync: m.mutateAsync }
+}
+
+export function useOnramp(provider: OnrampProvider | undefined) {
+  const account = useAccount()
+  const m = useMutation((p: Partial<OnrampParams> = {}) => {
+    if (!provider) throw new Error('No on-ramp provider configured')
+    return openOnramp(provider, { address: account.address!, chainId: account.chainId!, ...p })
+  })
+  return { ...m, open: m.mutate, openAsync: m.mutateAsync }
+}
+
+/** Drive an embedded (email/social) wallet login, then connect it. */
+export function useEmbeddedLogin(connectorId: string) {
+  const config = useConfig()
+  const connector = config.connectors.find((c) => c.id === connectorId) as (Connector & { embedded?: EmbeddedWalletProvider }) | undefined
+  const login = useMutation(async (p: { method: AuthMethod; email?: string; phone?: string }) => {
+    if (!connector?.embedded) throw new Error(`No embedded wallet connector "${connectorId}"`)
+    const r = await connector.embedded.login(p)
+    if (r.status === 'authenticated') await connect(config, { connector })
+    return r
+  })
+  const verify = useMutation(async (code: string) => {
+    await connector!.embedded!.verifyOtp!({ code })
+    return connect(config, { connector: connector! })
+  })
+  return { connector, methods: connector?.embedded?.methods ?? [], login, verifyOtp: verify }
 }
