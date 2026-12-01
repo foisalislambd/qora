@@ -12,11 +12,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./wallets.json": "./wallets.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "wallets.json"
   ],
   "scripts": {
     "build": "tsup",
