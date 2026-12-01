@@ -115,7 +115,8 @@ describe('did:key + relay JWT', () => {
     expect(header).toEqual({ alg: 'EdDSA', typ: 'JWT' })
     expect(payload).toMatchObject({ aud: 'wss://relay.walletconnect.org', iat: 1_700_000_000, exp: 1_700_086_400, act: 'client_auth', iss: encodeIss(kp.publicKey) })
     expect(verifyRelayJwt(jwt, { now: 1_700_000_001 }).iss).toBe(encodeIss(kp.publicKey))
-    const tampered = jwt.slice(0, -2) + (jwt.endsWith('A') ? 'BB' : 'AA')
+    const i = jwt.lastIndexOf('.') + 10
+    const tampered = jwt.slice(0, i) + (jwt[i] === 'A' ? 'B' : 'A') + jwt.slice(i + 1)
     expect(() => verifyRelayJwt(tampered, { now: 1_700_000_001 })).toThrow()
     expect(() => verifyRelayJwt(jwt, { now: 1_800_000_000 })).toThrow(/expired/)
   })

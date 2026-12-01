@@ -24,6 +24,7 @@
     "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",
+    "jsqr": "1.4.0",
     "react": "^19.1.0",
     "size-limit": "^11.2.0",
     "svelte": "^5.0.0",
