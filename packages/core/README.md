@@ -1,6 +1,30 @@
+<div align="center">
+
+<a href="https://github.com/foisalislambd/qora"><img src="https://raw.githubusercontent.com/foisalislambd/qora/main/assets/logo.svg" alt="qora" width="64"></a>
+
 # @qora/core
 
-Framework‑agnostic wallet connection store and actions.
+Framework-agnostic wallet connection store and actions: config, events, storage and auto-reconnect, chains, injected/EIP-6963 wallets, reads, contracts, signing, transactions, SIWE, EIP-5792 and ENS with CCIP-Read.
+
+[![npm](https://img.shields.io/npm/v/@qora/core?color=5b5bf7)](https://www.npmjs.com/package/@qora/core)
+[![downloads](https://img.shields.io/npm/dm/@qora/core?color=00b3ff)](https://www.npmjs.com/package/@qora/core)
+[![license](https://img.shields.io/github/license/foisalislambd/qora)](https://github.com/foisalislambd/qora/blob/main/LICENSE)
+
+Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet connection toolkit.
+
+</div>
+
+## Install
+
+```bash
+# npm
+pnpm add @qora/core
+
+# GitHub Packages (same build as @foisalislambd/core; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
+pnpm add @foisalislambd/core
+```
+
+## Usage
 
 ```ts
 import { createConfig, mainnet, base, injected, connect, getAccount, watchAccount, getBalance, switchChain } from '@qora/core'
@@ -64,3 +88,13 @@ Everything thrown extends `QoraError` (`shortMessage`, `details`, `code`, `cause
 - `TimeoutError`
 
 `normalizeError(e)` maps raw provider errors onto these. `ProviderErrorCode` lists the EIP-1193 and EIP-1474 codes.
+
+## Links
+
+- [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
+- [npm](https://www.npmjs.com/package/@qora/core) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/core) · [source](https://github.com/foisalislambd/qora/tree/main/packages/core)
+- [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
+
+## License
+
+[MIT](https://github.com/foisalislambd/qora/blob/main/LICENSE)

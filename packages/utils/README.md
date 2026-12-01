@@ -1,6 +1,30 @@
+<div align="center">
+
+<a href="https://github.com/foisalislambd/qora"><img src="https://raw.githubusercontent.com/foisalislambd/qora/main/assets/logo.svg" alt="qora" width="64"></a>
+
 # @qora/utils
 
-Small, dependency‑light Ethereum utilities (keccak/secp256k1 from `@noble/*`).
+Small Ethereum utilities: hex/bytes, keccak256, EIP-55, units, ABI, EIP-712/191, signature recovery, SIWE, RLP, EIP-7702 authorizations, local accounts, JSON-RPC transports and full ENSIP-15.
+
+[![npm](https://img.shields.io/npm/v/@qora/utils?color=5b5bf7)](https://www.npmjs.com/package/@qora/utils)
+[![downloads](https://img.shields.io/npm/dm/@qora/utils?color=00b3ff)](https://www.npmjs.com/package/@qora/utils)
+[![license](https://img.shields.io/github/license/foisalislambd/qora)](https://github.com/foisalislambd/qora/blob/main/LICENSE)
+
+Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet connection toolkit.
+
+</div>
+
+## Install
+
+```bash
+# npm
+pnpm add @qora/utils
+
+# GitHub Packages (same build as @foisalislambd/utils; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
+pnpm add @foisalislambd/utils
+```
+
+## Usage
 
 ```ts
 import { parseEther, formatUnits, getAddress, keccak256, parseAbi, encodeFunctionData, decodeFunctionResult,
@@ -36,3 +60,13 @@ recoverAuthorizationAddress(auth) === acct.address
 ```
 
 Errors: `QoraError` (the base for every package), `RpcError`, `TimeoutError` and `ProviderErrorCode`.
+
+## Links
+
+- [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
+- [npm](https://www.npmjs.com/package/@qora/utils) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/utils) · [source](https://github.com/foisalislambd/qora/tree/main/packages/utils)
+- [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
+
+## License
+
+[MIT](https://github.com/foisalislambd/qora/blob/main/LICENSE)

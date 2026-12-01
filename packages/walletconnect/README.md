@@ -1,6 +1,30 @@
+<div align="center">
+
+<a href="https://github.com/foisalislambd/qora"><img src="https://raw.githubusercontent.com/foisalislambd/qora/main/assets/logo.svg" alt="qora" width="64"></a>
+
 # @qora/walletconnect
 
-A from‑scratch implementation of the [WalletConnect v2](https://specs.walletconnect.com) protocol.
+A from-scratch WalletConnect v2 client: envelopes, pairing URIs, did:key relay auth, Sign engine for dApps and wallets, one-click auth, Link Mode, Verify API and an EIP-1193 provider.
+
+[![npm](https://img.shields.io/npm/v/@qora/walletconnect?color=5b5bf7)](https://www.npmjs.com/package/@qora/walletconnect)
+[![downloads](https://img.shields.io/npm/dm/@qora/walletconnect?color=00b3ff)](https://www.npmjs.com/package/@qora/walletconnect)
+[![license](https://img.shields.io/github/license/foisalislambd/qora)](https://github.com/foisalislambd/qora/blob/main/LICENSE)
+
+Part of [qora](https://github.com/foisalislambd/qora), the lightweight wallet connection toolkit.
+
+</div>
+
+## Install
+
+```bash
+# npm
+pnpm add @qora/walletconnect
+
+# GitHub Packages (same build as @foisalislambd/walletconnect; needs @foisalislambd:registry=https://npm.pkg.github.com in .npmrc)
+pnpm add @foisalislambd/walletconnect
+```
+
+## Usage
 
 - `formatUri` / `parseUri` — `wc:{topic}@2?relay-protocol=irn&symKey=…&expiryTimestamp=…`
 - `generateKeyPair`, `deriveSymKey` (X25519 → HKDF‑SHA256), `hashKey` (topic = sha256(symKey)), `encrypt` / `decrypt` (ChaCha20‑Poly1305 type 0/1 envelopes, type 2 for link mode)
@@ -57,3 +81,13 @@ In browsers, `verify` is on by default: the dApp registers an attestation with `
 Topics are (re)subscribed with `irn_batchSubscribe`, in chunks of 500. Relays that do not support it fall back to per-topic subscribe. Pass `webSocket: (url) => new WebSocket(url)` on Node < 22.
 
 Tested against the real Reown relay with `REOWN_PROJECT_ID=… pnpm test:live`. Real mobile wallets have to be checked by hand: scan the example app's QR.
+
+## Links
+
+- [qora on GitHub](https://github.com/foisalislambd/qora) · [documentation](https://github.com/foisalislambd/qora#readme) · [architecture](https://github.com/foisalislambd/qora/blob/main/docs/ARCHITECTURE.md)
+- [npm](https://www.npmjs.com/package/@qora/walletconnect) · [GitHub Packages](https://github.com/foisalislambd/qora/pkgs/npm/walletconnect) · [source](https://github.com/foisalislambd/qora/tree/main/packages/walletconnect)
+- [Changelog](https://github.com/foisalislambd/qora/blob/main/CHANGELOG.md) · [Issues](https://github.com/foisalislambd/qora/issues) · [Security](https://github.com/foisalislambd/qora/blob/main/SECURITY.md)
+
+## License
+
+[MIT](https://github.com/foisalislambd/qora/blob/main/LICENSE)
