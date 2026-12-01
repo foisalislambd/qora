@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: If you use qora in your work, please cite it as below.
+title: 'qora: a lightweight, all-in-one wallet connection toolkit for web3 apps'
+type: software
+authors:
+  - given-names: Foisal
+    family-names: Islam
+    alias: foisalislambd
+repository-code: https://github.com/foisalislambd/qora
+url: https://github.com/foisalislambd/qora
+abstract: >-
+  qora is a from-scratch TypeScript toolkit for connecting web3 apps to wallets:
+  its own WalletConnect v2 client (including one-click auth, Link Mode and the
+  Verify API), EIP-6963 injected wallets, Coinbase Smart Wallet, ENS with
+  CCIP-Read and ENSIP-15, ERC-4337 and EIP-7702 smart accounts, a Web Component
+  UI with framework adapters, and a self-hostable relay.
+keywords:
+  - web3
+  - ethereum
+  - wallet
+  - walletconnect
+  - eip-6963
+  - ens
+  - erc-4337
+  - eip-7702
+  - typescript
+license: MIT
+version: 0.2.0

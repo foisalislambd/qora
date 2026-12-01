@@ -1,6 +1,18 @@
 # qora
 
+[![CI](https://github.com/foisalislambd/qora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foisalislambd/qora/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/foisalislambd/qora)](LICENSE)
+[![npm](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)](#install)
+<!-- After the first publish, replace the badge above with:
+[![npm](https://img.shields.io/npm/v/@qora/core)](https://www.npmjs.com/package/@qora/core)
+[![bundle size](https://img.shields.io/bundlephobia/minzip/@qora/core)](https://bundlephobia.com/package/@qora/core) -->
+![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
+
 **qora** is a lightweight, all‑in‑one wallet connection toolkit for web3 apps — an open alternative to Reown AppKit / RainbowKit, written **from scratch** in TypeScript.
+
+## Features
 
 - **Our own WalletConnect v2 implementation**:
   - pairing URIs, X25519 + HKDF + ChaCha20-Poly1305 envelopes, did:key/JWT relay auth and the full session lifecycle;
@@ -53,6 +65,17 @@
 | [`@qora/relay`](packages/relay) | Zero-dependency Node WebSocket relay: store-and-forward, Redis cluster, `/health` `/ready` `/metrics`, Docker + compose | server |
 
 ¹ From `pnpm size`: minified + brotli, including dependencies. Adapters exclude their framework. Budgets are enforced in CI.
+
+## Install
+
+> **Not published to npm yet.** Until the first release, build from source (see [Development](#development)) or use a workspace link. Once published:
+
+```bash
+pnpm add @qora/core @qora/connectors @qora/ui      # vanilla / Web Components
+pnpm add @qora/react                               # + React hooks (or @qora/vue, @qora/svelte)
+```
+
+Requires an ESM bundler (Vite, webpack 5, Next.js…) and, for Node, version 22 or later. WalletConnect needs a free project id from [dashboard.reown.com](https://dashboard.reown.com).
 
 ## Quick start
 
@@ -146,6 +169,18 @@ pnpm --filter @qora/relay start   # local relay on ws://localhost:8787
 
 Releases use [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, `pnpm version-packages`). **Packages are not published to npm yet.** See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
+## Documentation
+
+- Package READMEs: [`packages/*/README.md`](packages) (API and examples per package)
+- [Architecture](docs/ARCHITECTURE.md): packages, data flow, WalletConnect layers, relay design
+- [Status](docs/STATUS.md): what is complete and what is not production-ready yet
+- [Roadmap](ROADMAP.md)
+- [Example app](examples/react-app)
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), then open an issue or a pull request. How decisions are made is in [GOVERNANCE.md](GOVERNANCE.md); where to get help is in [SUPPORT.md](SUPPORT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). If you use qora in research, see [CITATION.cff](CITATION.cff).
+
 ## Status
 
 See [docs/STATUS.md](docs/STATUS.md) for what is complete, what is partial, and the roadmap.
@@ -153,3 +188,7 @@ See [docs/STATUS.md](docs/STATUS.md) for what is complete, what is partial, and 
 ## License
 
 [MIT](LICENSE). Wallet logos are trademarks of their owners. They are loaded from the WalletConnect explorer CDN at runtime, not redistributed (see `packages/registry`).
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=foisalislambd/qora&type=Date)](https://star-history.com/#foisalislambd/qora&Date)
