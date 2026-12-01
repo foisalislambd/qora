@@ -123,8 +123,7 @@ The relay URL is configurable. Mobile wallets today only use `wss://relay.wallet
 ```
 packages/*        published libraries (see the table in the README)
 examples/react-app  Vite + React demo
-scripts/          screenshot harness and generators
+scripts/          screenshot harness, generators, release (version.mjs, publish.mjs)
 docs/             STATUS, ARCHITECTURE, screenshots
-.changeset/       pending release notes
 .github/          CI, release, Dependabot, templates
 ```

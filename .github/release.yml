@@ -1,5 +1,5 @@
 # Categories for GitHub's auto-generated release notes ("Generate release notes" on a release).
-# Package changelogs themselves come from changesets (CHANGELOG.md in each package).
+# Used when VERSION.md has no release notes (the Release workflow then auto-generates them).
 changelog:
   exclude:
     labels: [skip-changelog]

@@ -35,24 +35,27 @@ pnpm check          # all of the above
 - **Never hand-roll cryptography.** Use `@noble/*` or WebCrypto.
 - Every package is ESM, `sideEffects: false` and tree-shakable. Keep size budgets green. If you raise one, explain why in the PR.
 - Throw `QoraError` subclasses rather than bare `Error`s from public APIs.
-- Add a changeset for user-facing changes: `pnpm changeset`.
+- Note user-facing changes in `CHANGELOG.md` under *Unreleased*.
 
 ## Releases
 
-Versioning is done locally with changesets; publishing is done by GitHub Actions when a GitHub release is published.
+The version of every `@qora/*` package comes from one place: the first line of [`VERSION.md`](VERSION.md).
 
-1. With each user-facing change, add a changeset: `pnpm changeset`.
-2. When you want to release: `pnpm changeset version` (bumps versions, writes `packages/*/CHANGELOG.md`), then `pnpm install`, commit and push to `main`.
-3. Create a GitHub release for the new version, e.g. `gh release create v0.2.0 --generate-notes` (or *Releases → Draft a new release* on GitHub).
+1. Change the first line of `VERSION.md` to the new version, e.g. `0.2.0` (must be higher than the last release).
+2. Optionally write release notes below it (and move *Unreleased* in `CHANGELOG.md` under the new version).
+3. Commit and push to `main`.
 
-Publishing the release runs `.github/workflows/release.yml`, which builds, tests and then:
+The push runs `.github/workflows/release.yml`. It:
 
-- publishes every `@qora/*` package to **npm** with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance. There is no `NPM_TOKEN`;
-- publishes the same builds to **GitHub Packages** as `@foisalislambd/*` with `GITHUB_TOKEN`.
+- checks the version: if it is not higher than the latest `v*` tag, it logs "nothing to release" and stops;
+- sets the version in every `package.json`, builds and tests;
+- publishes all `@qora/*` packages to **npm** with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance. There is no `NPM_TOKEN`;
+- commits the version bump back to `main` (as github-actions, `[skip ci]`), creates the tag `vX.Y.Z` and a GitHub release with the notes from `VERSION.md` (auto-generated if empty);
+- publishes the same builds to **GitHub Packages** as `@foisalislambd/*`.
 
-Versions that are already on a registry are skipped, so re-running the workflow (*Actions → Release → Run workflow*) is safe if something failed.
+Prerelease versions (e.g. `1.0.0-rc.1`) are published under the `next` dist-tag and marked as a prerelease. Versions already on a registry are skipped, so if a run fails you can fix the cause and re-run it (*Actions → Release → Run workflow*).
 
-One-time setup (already done for the current packages): each package needs a trusted publisher on npmjs.com bound to the workflow file `release.yml`. Do not rename that file.
+One-time setup (done): each package has a trusted publisher on npmjs.com bound to the workflow file `release.yml`. Do not rename that file.
 
 ```bash
 for p in core utils walletconnect connectors smart-account ui react vue svelte solana registry relay; do
@@ -60,9 +63,9 @@ for p in core utils walletconnect connectors smart-account ui react vue svelte s
 done
 ```
 
-A new package must be published once by hand (`npm publish --access public` from its folder after `pnpm build`) and then get the same `npm trust` command before CI can publish it.
+A brand-new package must be published once by hand (`pnpm build`, then `npm publish --access public` in its folder) and get the same `npm trust` command before CI can publish it.
 
-`node scripts/publish.mjs --dry-run` shows what would be published.
+Locally, `node scripts/version.mjs check` shows whether the current `VERSION.md` would release, and `node scripts/publish.mjs --dry-run` shows what would be published.
 
 ## Commit style
 

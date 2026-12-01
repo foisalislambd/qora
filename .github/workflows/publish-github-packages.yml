@@ -1,20 +1,25 @@
-# Publishes every public package to GitHub Packages (npm.pkg.github.com).
-# GitHub Packages requires the repository owner's scope, so "@qora/*" is rewritten to
-# "@foisalislambd/*" in the packed tarballs (package.json, dist, README). Source is unchanged.
-# Versions that already exist on GitHub Packages are skipped, so re-running is safe.
+# Publishes every public package to GitHub Packages (npm.pkg.github.com) as @foisalislambd/*.
+# GitHub Packages requires the repository owner's scope, so "@qora/*" is rewritten in the packed
+# tarballs (package.json, dist, README). Source is unchanged.
+# Called by release.yml after the npm publish; it has no push/release trigger of its own, so it
+# never publishes twice. It can also be run by hand. Existing versions are skipped.
 name: Publish to GitHub Packages
-# Normally called by release.yml after the npm publish; it has no release trigger of its own.
 on:
-  workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        description: Version to publish (defaults to VERSION.md)
+        type: string
+        required: false
+      dist-tag:
+        type: string
+        required: false
+        default: latest
+  workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
-
-concurrency:
-  group: publish-github-packages
-  cancel-in-progress: false
 
 jobs:
   publish:
@@ -29,8 +34,9 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@foisalislambd'
       - run: pnpm install --frozen-lockfile
+      - run: node scripts/version.mjs sync ${{ inputs.version }}
       - run: pnpm build
       - run: pnpm test
-      - run: node scripts/publish.mjs --registry https://npm.pkg.github.com --scope @foisalislambd
+      - run: node scripts/publish.mjs --registry https://npm.pkg.github.com --scope @foisalislambd --tag ${{ inputs.dist-tag || 'latest' }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

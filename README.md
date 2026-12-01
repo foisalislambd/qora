@@ -182,7 +182,7 @@ pnpm --filter qora-example-react dev
 pnpm --filter @qora/relay start   # local relay on ws://localhost:8787
 ```
 
-Releases: version locally with [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, then `pnpm changeset version`), push, and publish a GitHub release. GitHub Actions then publishes to npm through Trusted Publishing (OIDC, with provenance) and to GitHub Packages. Details in [CONTRIBUTING.md](CONTRIBUTING.md#releases). See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+Releasing is three steps: set the new version on the first line of [`VERSION.md`](VERSION.md), add notes below it, and push to `main`. GitHub Actions publishes to npm (Trusted Publishing, with provenance) and GitHub Packages and creates the tag and GitHub release. Details in [CONTRIBUTING.md](CONTRIBUTING.md#releases). See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
 

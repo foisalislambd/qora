@@ -14,7 +14,7 @@
 
 ## Releases
 
-Releases are versioned with [changesets](https://github.com/changesets/changesets) and follow semver. While qora is `0.x`, minor versions may contain breaking changes; they are called out in the changelog. Only the maintainer publishes packages.
+Releases follow semver. The version is set in `VERSION.md` and published by the Release workflow. While qora is `0.x`, minor versions may contain breaking changes; they are called out in the changelog. Only the maintainer publishes packages.
 
 ## Security
 

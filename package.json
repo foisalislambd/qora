@@ -15,8 +15,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "size": "size-limit",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
     "clean": "pnpm -r exec rm -rf dist",
     "test:live": "QORA_LIVE=1 vitest run",
     "lint": "eslint .",
@@ -26,7 +24,6 @@
     "lint:pkg": "pnpm -r --filter \"./packages/*\" exec publint --strict"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9.39.5",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",

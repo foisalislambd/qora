@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to this monorepo. Versions are managed with [changesets](https://github.com/changesets/changesets). From the next release on, per-package changelogs are written to `packages/*/CHANGELOG.md` by changesets.
+All notable changes to this monorepo. All `@qora/*` packages share one version, set in [`VERSION.md`](VERSION.md).
+
+## Unreleased
+
+- Release pipeline driven by `VERSION.md`: npm Trusted Publishing with provenance, GitHub Packages, automatic tag and GitHub release.
 
 ## 0.1.0 (first release)
 
@@ -57,12 +61,11 @@ All notable changes to this monorepo. Versions are managed with [changesets](htt
 
 ### Tooling
 - GitHub Actions CI on Node 22 and 24: build, typecheck, ESLint, Prettier check, publint, tests (with a Redis service), size-limit and the example build. A secret-gated live-test job.
-- Changesets version-only release workflow (no publish).
 - ESLint and Prettier.
 - MIT LICENSE in every package, CONTRIBUTING, SECURITY.
 - Package exports gained `default` and `./package.json`, plus `publishConfig` and `engines`.
 
-## 0.1.0
+### Initial implementation (included in 0.1.0)
 
 The initial from-scratch implementation:
 

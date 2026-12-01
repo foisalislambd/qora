@@ -1,14 +1,19 @@
-# Publishes a release. Trigger: publishing a GitHub release (e.g. tag v0.2.0).
-# Versioning is done locally with changesets before the release is created (see CONTRIBUTING.md).
+# Release pipeline driven by VERSION.md (the single source of truth for the version).
 #
-# 1. npm: all @qora/* packages via npm Trusted Publishing (OIDC, id-token: write) with provenance.
-#    No NPM_TOKEN. The trusted publisher on npmjs.com is bound to this file name: release.yml.
-# 2. GitHub Packages: the same builds as @foisalislambd/* with GITHUB_TOKEN.
-# Versions already on a registry are skipped, so re-running (workflow_dispatch) is safe.
+# Runs on pushes to main that change VERSION.md (or by hand). If the version in VERSION.md is
+# strictly greater than the latest v* tag (and not lower than @qora/core on npm), it:
+#   1. sets that version in every package.json, builds and tests;
+#   2. publishes all @qora/* packages to npm with Trusted Publishing (OIDC) and provenance;
+#      there is no NPM_TOKEN. The npm trusted publisher is bound to this file name: release.yml;
+#   3. commits the version bump back to main, then creates the tag vX.Y.Z and a GitHub release;
+#   4. publishes the @foisalislambd/* copies to GitHub Packages with GITHUB_TOKEN.
+# Otherwise it logs why and does nothing. Versions already on a registry are skipped, so a failed
+# run can be re-run safely.
 name: Release
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths: [VERSION.md]
   workflow_dispatch:
 
 permissions:
@@ -19,33 +24,90 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  npm:
+  check:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+      dist-tag: ${{ steps.check.outputs.dist-tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: check
+        run: node scripts/version.mjs check
+      - if: steps.check.outputs.release != 'true'
+        run: echo "::notice::Nothing to release. VERSION.md ${{ steps.check.outputs.version }} is not newer than the latest release."
+
+  npm:
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the version commit, tag and GitHub release
+      id-token: write # npm trusted publishing (OIDC) + provenance
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
-      # Trusted publishing needs npm >= 11.5.1.
-      - name: Ensure npm >= 11.5.1
+      - name: Ensure npm >= 11.5.1 (required for trusted publishing)
         run: |
           npm install -g npm@latest
-          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error('npm '+process.argv[1]+' is too old'); process.exit(1) }" "$(npm --version)"
-          npm --version
+          v=$(npm --version); echo "npm $v"
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$v"
       - run: pnpm install --frozen-lockfile
+      - name: Set version ${{ env.VERSION }} in every package
+        run: node scripts/version.mjs sync "$VERSION"
       - run: pnpm build
       - run: pnpm test
       - name: Publish to npm (trusted publishing + provenance)
-        run: node scripts/publish.mjs --provenance
+        run: node scripts/publish.mjs --provenance --tag ${{ needs.check.outputs.dist-tag }}
+      - name: Commit the version bump to main
+        id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add packages/*/package.json
+          if git diff --cached --quiet; then
+            echo "Package versions already at $VERSION."
+          else
+            git commit -m "chore(release): v$VERSION [skip ci]"
+            # If branch protection rejects the push, the release still goes out from this build.
+            git push origin HEAD:main || { echo "::warning::Could not push the version commit to main; tagging the source commit instead."; git reset --hard "$GITHUB_SHA"; }
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Create tag v${{ env.VERSION }} and GitHub release
+        run: |
+          node scripts/version.mjs notes > notes.md
+          flags=()
+          if [ -s notes.md ]; then flags+=(--notes-file notes.md); else flags+=(--generate-notes); fi
+          case "$VERSION" in *-*) flags+=(--prerelease);; esac
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists."
+          else
+            gh release create "v$VERSION" --target "${{ steps.commit.outputs.sha }}" --title "qora v$VERSION" "${flags[@]}"
+          fi
 
   github-packages:
-    needs: npm
+    needs: [check, npm]
+    if: needs.check.outputs.release == 'true'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/publish-github-packages.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+      dist-tag: ${{ needs.check.outputs.dist-tag }}

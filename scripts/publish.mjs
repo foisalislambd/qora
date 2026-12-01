@@ -7,7 +7,7 @@
 // tarball is published with the npm CLI, so npm Trusted Publishing (OIDC) and provenance work.
 // --scope rewrites "@qora/" to the given scope in package.json, dist and README (GitHub Packages
 // requires the repository owner's scope). Versions already on the registry are skipped.
-// Prints "New tag: <name>@<version>" lines, which changesets/action uses to create git tags.
+// Prints "New tag: <name>@<version>" for each package published.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'

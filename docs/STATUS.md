@@ -18,7 +18,7 @@
 | UI | Modal and button, light/dark, mobile bottom sheet, i18n, headless controller, QR (including dot style) | jsQR decodes; headless Chrome screenshots (`scripts/screenshots.mjs`) decode the live QR |
 | Extensions | `embeddedWallet()` (email/social), `SwapProvider` + `executeSwap` + `lifi()`, `OnrampProvider` + `coinbaseOnramp()` | `extensions.test.ts`; live LI.FI quote |
 | Adapters | React hooks, Vue composables, Svelte stores | unit tests; the React example builds |
-| Tooling | CI (Node 22/24): build, typecheck, ESLint, Prettier, publint, tests with a Redis service, size-limit, example build; secret-gated live job; changesets (version only) | `.github/workflows` |
+| Tooling | CI (Node 22/24): build, typecheck, ESLint, Prettier, publint, tests with a Redis service, size-limit, example build; secret-gated live job; release from `VERSION.md` (npm trusted publishing + GitHub Packages) | `.github/workflows` |
 
 ## Not production-ready yet, and why
 
