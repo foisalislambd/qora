@@ -39,7 +39,21 @@ pnpm check          # all of the above
 
 ## Releases
 
-`pnpm changeset` → `pnpm version-packages`, which bumps versions and writes package CHANGELOGs. The `Release` workflow (manual) only opens a version PR. **Nothing is published to npm automatically.** Publishing is a deliberate manual step for maintainers.
+1. Add a changeset with each user-facing change: `pnpm changeset`.
+2. On every push to `main`, the **Release** workflow (`.github/workflows/release.yml`, changesets/action) opens or updates a *Version Packages* PR.
+3. Merging that PR publishes the new versions:
+   - to **npm** via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, `id-token: write`) with provenance. There is no `NPM_TOKEN` secret;
+   - then to **GitHub Packages** as `@foisalislambd/*` (`.github/workflows/publish-github-packages.yml`, which can also be run by hand or on a GitHub release).
+
+Publishing to npm is switched on by the repository variable `NPM_TRUSTED_PUBLISHING=true`. Each package needs a trusted publisher on npmjs.com (provider GitHub Actions, owner `foisalislambd`, repository `qora`, workflow `release.yml`):
+
+```bash
+for p in core utils walletconnect connectors smart-account ui react vue svelte solana registry relay; do
+  npm trust github @qora/$p --repo foisalislambd/qora --file release.yml --allow-publish -y
+done
+```
+
+`node scripts/publish.mjs` does the actual publishing (pack with pnpm so `workspace:*` becomes real versions, publish the tarball with npm, skip versions already on the registry). `--dry-run` shows what would be published.
 
 ## Commit style
 

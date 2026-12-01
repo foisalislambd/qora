@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/foisalislambd/qora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foisalislambd/qora/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/foisalislambd/qora)](LICENSE)
-[![npm](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)](#install)
+[![npm](https://img.shields.io/badge/npm-pending%20%40qora%20org-lightgrey)](#install)
+[![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-%40foisalislambd-24292f?logo=github)](https://github.com/foisalislambd?tab=packages&repo_name=qora)
 <!-- After the first publish, replace the badge above with:
 [![npm](https://img.shields.io/npm/v/@qora/core)](https://www.npmjs.com/package/@qora/core)
 [![bundle size](https://img.shields.io/bundlephobia/minzip/@qora/core)](https://bundlephobia.com/package/@qora/core) -->
@@ -68,12 +69,30 @@
 
 ## Install
 
-> **Not published to npm yet.** Until the first release, build from source (see [Development](#development)) or use a workspace link. Once published:
+qora is published to two registries with the same code and versions.
+
+**npm** (`@qora/*`):
 
 ```bash
 pnpm add @qora/core @qora/connectors @qora/ui      # vanilla / Web Components
 pnpm add @qora/react                               # + React hooks (or @qora/vue, @qora/svelte)
 ```
+
+> The npm packages appear once the `@qora` organisation exists on npmjs.com and the first version is published (see [ROADMAP](ROADMAP.md)). Until then, use GitHub Packages or build from source.
+
+**GitHub Packages** (`@foisalislambd/*`, identical builds with the scope renamed):
+
+```bash
+# .npmrc in your project
+@foisalislambd:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}   # a token with read:packages; GitHub requires auth even for public packages
+```
+
+```bash
+pnpm add @foisalislambd/core @foisalislambd/connectors @foisalislambd/ui
+```
+
+Import from `@foisalislambd/core` etc. instead of `@qora/core`; the APIs are the same.
 
 Requires an ESM bundler (Vite, webpack 5, Next.js…) and, for Node, version 22 or later. WalletConnect needs a free project id from [dashboard.reown.com](https://dashboard.reown.com).
 
@@ -167,7 +186,7 @@ pnpm --filter qora-example-react dev
 pnpm --filter @qora/relay start   # local relay on ws://localhost:8787
 ```
 
-Releases use [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, `pnpm version-packages`). **Packages are not published to npm yet.** See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
+Releases use [changesets](https://github.com/changesets/changesets) (`pnpm changeset`, `pnpm version-packages`) and are published from GitHub Actions: npm through Trusted Publishing (OIDC, with provenance), plus GitHub Packages. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
 

@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm size",
-    "lint:pkg": "pnpm -r --filter \"./packages/*\" exec publint --strict"
+    "lint:pkg": "pnpm -r --filter \"./packages/*\" exec publint --strict",
+    "release": "pnpm build && pnpm test && node scripts/publish.mjs --provenance"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",

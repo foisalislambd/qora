@@ -1,4 +1,4 @@
-# Status (0.2.0, unreleased, not published to npm)
+# Status (0.1.0)
 
 ## Working and tested
 
@@ -29,5 +29,5 @@
 - **Email/social login, swaps and on-ramp** are interfaces only, plus the keyless LI.FI adapter and a Coinbase Onramp URL builder that needs your backend. Each needs a provider account.
 - **Relay**: Redis-backed horizontal scaling is tested with 2 nodes on one host. It has no push notifications, and no load or soak testing has been done. Third-party mobile wallets only use the WalletConnect relay anyway.
 - **Not audited.** No third-party security audit has been done. Do not hold significant value behind it yet.
-- **Not published** to npm. This is deliberate; see CONTRIBUTING.
+- **npm**: 0.1.0 is on GitHub Packages (`@foisalislambd/*`). The npm `@qora` organisation still has to be created before the npm release; see ROADMAP.
 - The React data layer is a small built-in cache, not TanStack Query. Transaction toasts are not built.

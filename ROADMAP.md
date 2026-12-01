@@ -2,12 +2,13 @@
 
 qora is pre-1.0 and **not yet published to npm**. This roadmap is a statement of intent, not a promise of dates. What already works is listed in [docs/STATUS.md](docs/STATUS.md). Ideas and priorities are discussed in [issues](https://github.com/foisalislambd/qora/issues); larger items go through the RFC process in [GOVERNANCE.md](GOVERNANCE.md).
 
-## Next: 0.2 release
+## Next
 
 - [ ] Manual verification with real mobile wallets (MetaMask, Trust, Rainbow, Uniswap, Rabby, Coinbase) scanning the example QR, documented in a compatibility table
 - [ ] Manual check of Coinbase Smart Wallet against the real `keys.coinbase.com` (passkey)
 - [ ] Live Verify API attestation from a registered domain
-- [ ] First npm publish of all `@qora/*` packages through the changesets release workflow, with provenance
+- [x] 0.1.0 published to GitHub Packages (`@foisalislambd/*`)
+- [ ] Create the `@qora` npm organisation, publish 0.1.0 to npm, then configure npm Trusted Publishing so later releases ship from GitHub Actions with provenance
 - [ ] Hosted documentation site with API reference generated from the TypeScript types
 
 ## Later: towards 1.0

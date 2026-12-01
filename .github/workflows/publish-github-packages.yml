@@ -1,0 +1,37 @@
+# Publishes every public package to GitHub Packages (npm.pkg.github.com).
+# GitHub Packages requires the repository owner's scope, so "@qora/*" is rewritten to
+# "@foisalislambd/*" in the packed tarballs (package.json, dist, README). Source is unchanged.
+# Versions that already exist on GitHub Packages are skipped, so re-running is safe.
+name: Publish to GitHub Packages
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-github-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@foisalislambd'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+      - run: node scripts/publish.mjs --registry https://npm.pkg.github.com --scope @foisalislambd
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,27 +1,55 @@
-# Versioning only. This workflow opens a "Version Packages" PR from pending changesets.
-# It intentionally has NO publish step and no NPM_TOKEN: nothing is published to npm.
-name: Release (version PR, no publish)
+# Release pipeline (changesets).
+#  - Pending changesets on main → opens/updates a "Version Packages" PR.
+#  - Merging that PR (no pending changesets, unpublished versions) → publishes to npm with
+#    npm Trusted Publishing (OIDC, `id-token: write`) and provenance. There is NO NPM_TOKEN.
+#    Then the same versions are published to GitHub Packages.
+#
+# Publishing only happens when the repository variable NPM_TRUSTED_PUBLISHING is "true".
+# Set it after a trusted publisher (GitHub Actions, foisalislambd/qora, workflow "release.yml")
+# has been added to every package on npmjs.com. See CONTRIBUTING.md → Releases.
+name: Release
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  version:
+  release:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          # Node 24 ships npm 11, which supports trusted publishing (needs npm >= 11.5.1).
+          node-version: 24
           cache: pnpm
+      - run: npm install -g npm@latest && npm --version
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@v2
+      - id: changesets
+        uses: changesets/action@v2
         with:
           version-script: pnpm version-packages
+          publish-script: ${{ vars.NPM_TRUSTED_PUBLISHING == 'true' && 'pnpm release' || '' }}
           commit-message: 'chore: version packages'
           pr-title: 'chore: version packages'
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  github-packages:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-github-packages.yml

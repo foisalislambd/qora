@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to this monorepo. Versions are managed with [changesets](https://github.com/changesets/changesets). From the next release on, per-package changelogs are written to `packages/*/CHANGELOG.md`. **Not published to npm yet.**
+All notable changes to this monorepo. Versions are managed with [changesets](https://github.com/changesets/changesets). From the next release on, per-package changelogs are written to `packages/*/CHANGELOG.md` by changesets.
 
-## Unreleased: 0.2.0 (production hardening)
+## 0.1.0 (first release)
 
 ### WalletConnect (`@qora/walletconnect`)
 - `wc_sessionAuthenticate` one-click auth:

@@ -36,7 +36,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "qora-relay": "./dist/cli.js"
+    "qora-relay": "dist/cli.js"
   },
   "files": [
     "dist",
