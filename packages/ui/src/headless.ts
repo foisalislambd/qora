@@ -66,7 +66,8 @@ export function createController(config: Config, opts: ControllerOptions = {}) {
       const installed = c.installed ?? c.type === 'injected'
       // Hide the generic "Browser Wallet" when EIP-6963 found a specific one.
       if (c.id === 'injected' && config.connectors.some((x) => x.type === 'injected' && x.id !== 'injected' && x.installed)) continue
-      if (c.type === 'injected' && !installed) continue
+      // Hide connectors that can't work here (extension missing, Safe outside its iframe…).
+      if (c.installed === false || (c.type === 'injected' && !installed)) continue
       if (entry) seen.add(entry.id)
       out.push({ id: c.id, name: c.name, icon: c.icon ?? entry?.icon, color: entry?.color, installed: !!installed, recent: c.id === recentId, connector: c, entry, kind: c.type === 'injected' ? 'injected' : 'connector' })
     }

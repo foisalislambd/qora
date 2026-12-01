@@ -17,7 +17,7 @@ const mc = { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11'
 const ex = (name: string, url: string) => ({ default: { name, url } })
 const rpc = (url: string) => ({ default: { http: [url] } })
 
-export const mainnet = defineChain({ id: 1, name: 'Ethereum', nativeCurrency: eth, rpcUrls: rpc('https://eth.merkle.io'), blockExplorers: ex('Etherscan', 'https://etherscan.io'), contracts: { ...ens, ...mc } })
+export const mainnet = defineChain({ id: 1, name: 'Ethereum', nativeCurrency: eth, rpcUrls: rpc('https://ethereum-rpc.publicnode.com'), blockExplorers: ex('Etherscan', 'https://etherscan.io'), contracts: { ...ens, ...mc } })
 export const sepolia = defineChain({ id: 11155111, name: 'Sepolia', nativeCurrency: { ...eth, name: 'Sepolia Ether' }, rpcUrls: rpc('https://sepolia.drpc.org'), blockExplorers: ex('Etherscan', 'https://sepolia.etherscan.io'), contracts: { ...ens, ...mc }, testnet: true })
 export const optimism = defineChain({ id: 10, name: 'OP Mainnet', nativeCurrency: eth, rpcUrls: rpc('https://mainnet.optimism.io'), blockExplorers: ex('Optimism Explorer', 'https://optimistic.etherscan.io'), contracts: mc })
 export const arbitrum = defineChain({ id: 42161, name: 'Arbitrum One', nativeCurrency: eth, rpcUrls: rpc('https://arb1.arbitrum.io/rpc'), blockExplorers: ex('Arbiscan', 'https://arbiscan.io'), contracts: mc })

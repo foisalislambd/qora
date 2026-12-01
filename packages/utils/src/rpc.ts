@@ -71,12 +71,17 @@ export function http(url: string, opts: HttpTransportOptions = {}): Transport {
     return r.result
   }
 
+  const unwrapError = (r: any) =>
+    r?.error ? new RpcError(r.error.code, r.error.message, r.error.data) : new RpcError(-32603, 'Invalid batch response')
+
   async function flush() {
     const items = queue
     queue = []
     timer = undefined
     try {
-      const res = (await post(items.map((i) => i.body))) as { id: number }[]
+      const raw = await post(items.map((i) => i.body))
+      if (!Array.isArray(raw)) throw unwrapError(raw)
+      const res = raw as { id: number }[]
       const byId = new Map(res.map((r) => [r.id, r]))
       for (const it of items) {
         const r = byId.get((it.body as { id: number }).id)

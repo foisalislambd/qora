@@ -1,0 +1,82 @@
+[
+  {
+    "name": "@qora/core (minimal: createConfig + injected + connect + getAccount)",
+    "path": "packages/core/dist/index.js",
+    "import": "{ createConfig, injected, connect, getAccount }",
+    "limit": "12 kB"
+  },
+  {
+    "name": "@qora/core (everything)",
+    "path": "packages/core/dist/index.js",
+    "limit": "30 kB"
+  },
+  {
+    "name": "@qora/utils (everything)",
+    "path": "packages/utils/dist/index.js",
+    "limit": "26 kB"
+  },
+  {
+    "name": "@qora/walletconnect (SignClient + EthereumProvider)",
+    "path": "packages/walletconnect/dist/index.js",
+    "import": "{ SignClient, EthereumProvider }",
+    "limit": "35 kB"
+  },
+  {
+    "name": "@qora/connectors (walletConnect)",
+    "path": "packages/connectors/dist/index.js",
+    "import": "{ walletConnect }",
+    "limit": "45 kB"
+  },
+  {
+    "name": "@qora/ui (createQora)",
+    "path": "packages/ui/dist/index.js",
+    "import": "{ createQora }",
+    "limit": "30 kB"
+  },
+  {
+    "name": "@qora/ui (qrSvg only)",
+    "path": "packages/ui/dist/index.js",
+    "import": "{ qrSvg }",
+    "limit": "4.5 kB"
+  },
+  {
+    "name": "@qora/react (everything)",
+    "path": "packages/react/dist/index.js",
+    "ignore": [
+      "react"
+    ],
+    "limit": "26 kB"
+  },
+  {
+    "name": "@qora/react (QoraProvider + useAccount + useConnect)",
+    "path": "packages/react/dist/index.js",
+    "import": "{ QoraProvider, useAccount, useConnect }",
+    "ignore": [
+      "react"
+    ],
+    "limit": "10 kB"
+  },
+  {
+    "name": "@qora/vue",
+    "path": "packages/vue/dist/index.js",
+    "ignore": [
+      "vue"
+    ],
+    "limit": "16 kB"
+  },
+  {
+    "name": "@qora/svelte",
+    "path": "packages/svelte/dist/index.js",
+    "limit": "14 kB"
+  },
+  {
+    "name": "@qora/solana",
+    "path": "packages/solana/dist/index.js",
+    "limit": "4 kB"
+  },
+  {
+    "name": "@qora/registry",
+    "path": "packages/registry/dist/index.js",
+    "limit": "3 kB"
+  }
+]
