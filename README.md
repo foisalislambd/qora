@@ -2,11 +2,9 @@
 
 [![CI](https://github.com/foisalislambd/qora/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foisalislambd/qora/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/foisalislambd/qora)](LICENSE)
-[![npm](https://img.shields.io/badge/npm-pending%20%40qora%20org-lightgrey)](#install)
-[![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-%40foisalislambd-24292f?logo=github)](https://github.com/foisalislambd?tab=packages&repo_name=qora)
-<!-- After the first publish, replace the badge above with:
 [![npm](https://img.shields.io/npm/v/@qora/core)](https://www.npmjs.com/package/@qora/core)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/@qora/core)](https://bundlephobia.com/package/@qora/core) -->
+[![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-%40foisalislambd-24292f?logo=github)](https://github.com/foisalislambd?tab=packages&repo_name=qora)
+[![bundle size](https://img.shields.io/bundlephobia/minzip/@qora/core)](https://bundlephobia.com/package/@qora/core)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
@@ -77,8 +75,6 @@ qora is published to two registries with the same code and versions.
 pnpm add @qora/core @qora/connectors @qora/ui      # vanilla / Web Components
 pnpm add @qora/react                               # + React hooks (or @qora/vue, @qora/svelte)
 ```
-
-> The npm packages appear once the `@qora` organisation exists on npmjs.com and the first version is published (see [ROADMAP](ROADMAP.md)). Until then, use GitHub Packages or build from source.
 
 **GitHub Packages** (`@foisalislambd/*`, identical builds with the scope renamed):
 
