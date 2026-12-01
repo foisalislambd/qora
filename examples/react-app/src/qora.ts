@@ -2,7 +2,7 @@ import { createConfig, mainnet, sepolia, base, arbitrum, optimism, polygon, inje
 import { walletConnect, coinbaseWallet, safe } from '@qora/connectors'
 import { createQora } from '@qora/ui'
 
-const projectId = import.meta.env.VITE_WC_PROJECT_ID as string | undefined
+const projectId = (import.meta.env.VITE_REOWN_PROJECT_ID || import.meta.env.VITE_WC_PROJECT_ID) as string | undefined
 const relayUrl = (import.meta.env.VITE_RELAY_URL as string | undefined) || undefined
 
 export const config = createConfig({

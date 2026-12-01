@@ -11,5 +11,10 @@ const alias = Object.fromEntries(
 
 export default defineConfig({
   resolve: { alias },
-  test: { include: ['packages/*/test/**/*.test.ts'], environment: 'node', testTimeout: 20000 },
+  test: {
+    include: process.env.QORA_LIVE ? ['packages/*/test/**/live-*.test.ts'] : ['packages/*/test/**/*.test.ts'],
+    exclude: process.env.QORA_LIVE ? [] : ['**/live-*.test.ts', '**/node_modules/**'],
+    environment: 'node',
+    testTimeout: 20000,
+  },
 })

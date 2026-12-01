@@ -2,7 +2,7 @@
   "name": "qora-monorepo",
   "private": true,
   "version": "0.0.0",
-  "description": "qora — a lightweight, all-in-one wallet connection toolkit written from scratch",
+  "description": "qora \u2014 a lightweight, all-in-one wallet connection toolkit written from scratch",
   "type": "module",
   "packageManager": "pnpm@10.34.6",
   "engines": {
@@ -17,7 +17,8 @@
     "size": "size-limit",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "clean": "pnpm -r exec rm -rf dist"
+    "clean": "pnpm -r exec rm -rf dist",
+    "test:live": "QORA_LIVE=1 vitest run"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",
