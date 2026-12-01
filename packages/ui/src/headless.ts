@@ -1,5 +1,5 @@
 import { type Config, type Connector, connect, getAccount, QoraError, isUserRejection } from '@qora/core'
-import { type WalletEntry, wallets as bundled, loadRegistry } from '@qora/registry'
+import { type WalletEntry, wallets as bundled, loadRegistry, walletImageUrl } from '@qora/registry'
 
 export type View = 'wallets' | 'qr' | 'connecting' | 'error' | 'account' | 'chains' | 'get-wallet'
 
@@ -32,6 +32,11 @@ export interface ControllerOptions {
   featuredWalletIds?: string[]
   /** Wallet ids to hide. */
   excludeWalletIds?: string[]
+  /**
+   * Official wallet logos are loaded from the WalletConnect explorer CDN using this projectId
+   * (defaults to the WalletConnect connector's projectId). `false` disables remote logos (monograms only).
+   */
+  walletImages?: false | { projectId?: string; size?: 'sm' | 'md' | 'lg' }
 }
 
 export const isMobile = (): boolean =>
@@ -56,6 +61,12 @@ export function createController(config: Config, opts: ControllerOptions = {}) {
 
   const wcConnector = () => config.connectors.find((c) => c.type === 'walletConnect')
 
+  const img = (w?: WalletEntry) => {
+    if (!w || opts.walletImages === false) return w?.icon
+    const projectId = opts.walletImages?.projectId ?? (wcConnector() as { projectId?: string } | undefined)?.projectId
+    return walletImageUrl(w, { projectId, size: opts.walletImages?.size })
+  }
+
   function getWalletOptions(): WalletOption[] {
     const out: WalletOption[] = []
     const seen = new Set<string>()
@@ -69,13 +80,13 @@ export function createController(config: Config, opts: ControllerOptions = {}) {
       // Hide connectors that can't work here (extension missing, Safe outside its iframe…).
       if (c.ready === false || (c.type === 'injected' && !installed)) continue
       if (entry) seen.add(entry.id)
-      out.push({ id: c.id, name: c.name, icon: c.icon ?? entry?.icon, color: entry?.color, installed: !!installed, recent: c.id === recentId, connector: c, entry, kind: c.type === 'injected' ? 'injected' : 'connector' })
+      out.push({ id: c.id, name: c.name, icon: c.icon ?? img(entry), color: entry?.color, installed: !!installed, recent: c.id === recentId, connector: c, entry, kind: c.type === 'injected' ? 'injected' : 'connector' })
     }
     const wc = wcConnector()
     if (wc) {
       for (const w of registry) {
         if (seen.has(w.id) || (!w.mobile?.native && !w.mobile?.universal)) continue
-        out.push({ id: w.id, name: w.name, icon: w.icon, color: w.color, installed: false, recent: false, connector: wc, entry: w, kind: 'walletConnect' })
+        out.push({ id: w.id, name: w.name, icon: img(w), color: w.color, installed: false, recent: false, connector: wc, entry: w, kind: 'walletConnect' })
       }
       out.push({ id: 'walletConnect', name: 'WalletConnect', icon: wc.icon, color: '#3396ff', installed: false, recent: recentId === 'walletConnect', connector: wc, kind: 'walletConnect' })
     }

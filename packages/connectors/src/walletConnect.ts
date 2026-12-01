@@ -55,6 +55,7 @@ export function walletConnect(opts: WalletConnectOptions): CreateConnectorFn {
       id: 'walletConnect',
       name: 'WalletConnect',
       type: 'walletConnect',
+      projectId: opts.projectId,
       icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTIiIGZpbGw9IiMzMzk2ZmYiLz48cGF0aCBkPSJNMTQuNiAxOC42YzUuMi01IDEzLjYtNSAxOC44IDBsLjYuNmEuNy43IDAgMCAxIDAgMWwtMi4xIDJhLjMuMyAwIDAgMS0uNSAwbC0uOS0uOGMtMy42LTMuNS05LjUtMy41LTEzLjEgMGwtMSAuOWEuMy4zIDAgMCAxLS40IDBsLTIuMS0yYS43LjcgMCAwIDEgMC0xem0yMy4yIDQuMyAxLjkgMS44YS43LjcgMCAwIDEgMCAxbC04LjQgOC4yYS43LjcgMCAwIDEtMSAwbC02LTUuOGEuMi4yIDAgMCAwLS4zIDBsLTUuOSA1LjhhLjcuNyAwIDAgMS0xIDBsLTguNC04LjJhLjcuNyAwIDAgMSAwLTFsMS45LTEuOGEuNy43IDAgMCAxIDEgMGw2IDUuOGEuMi4yIDAgMCAwIC4yIDBsNi01LjhhLjcuNyAwIDAgMSAxIDBsNiA1LjhhLjIuMiAwIDAgMCAuMyAwbDYtNS44YS43LjcgMCAwIDEgMSAweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==',
       installed: false,
       async connect({ chainId, isReconnecting }: { chainId?: number; isReconnecting?: boolean } = {}) {

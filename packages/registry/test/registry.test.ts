@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { wallets, findWallet, loadRegistry, mergeWallets } from '@qora/registry'
+import { wallets, findWallet, loadRegistry, mergeWallets, walletImageUrl } from '@qora/registry'
 
 describe('registry', () => {
   it('has unique ids and finds by rdns', () => {
@@ -16,5 +16,12 @@ describe('registry', () => {
   it('falls back on failure', async () => {
     const fetch = (async () => { throw new Error('offline') }) as unknown as typeof globalThis.fetch
     expect((await loadRegistry('https://x', { fetch })).length).toBe(wallets.length)
+  })
+  it('every wallet has an official remote logo id; URLs need a projectId', () => {
+    for (const w of wallets) expect(w.imageId, w.id).toMatch(/^[0-9a-f-]{36}$/)
+    const mm = findWallet('metamask')!
+    expect(walletImageUrl(mm)).toBeUndefined()
+    expect(walletImageUrl(mm, { projectId: 'p', size: 'sm' })).toBe(`https://explorer-api.walletconnect.com/v3/logo/sm/${mm.imageId}?projectId=p`)
+    expect(walletImageUrl({ icon: 'data:image/png;base64,AA', imageId: 'x' }, { projectId: 'p' })).toBe('data:image/png;base64,AA')
   })
 })

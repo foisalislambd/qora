@@ -1,25 +1,340 @@
 {
   "version": 1,
   "wallets": [
-    { "id": "metamask", "name": "MetaMask", "rdns": "io.metamask", "color": "#f6851b", "homepage": "https://metamask.io", "mobile": { "native": "metamask://", "universal": "https://metamask.app.link" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/nkbihfbeogaeaoehlefnkodbefgpgknn", "ios": "https://apps.apple.com/app/metamask/id1438144202", "android": "https://play.google.com/store/apps/details?id=io.metamask" }, "chains": ["eip155"] },
-    { "id": "trust", "name": "Trust Wallet", "rdns": "com.trustwallet.app", "color": "#0500ff", "homepage": "https://trustwallet.com", "mobile": { "native": "trust://", "universal": "https://link.trustwallet.com" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/egjidjbpglichdcondbcbdnbeeppgdph", "ios": "https://apps.apple.com/app/trust-crypto-bitcoin-wallet/id1288339409", "android": "https://play.google.com/store/apps/details?id=com.wallet.crypto.trustapp" }, "chains": ["eip155", "solana"] },
-    { "id": "coinbase", "name": "Coinbase Wallet", "rdns": "com.coinbase.wallet", "color": "#0052ff", "homepage": "https://www.coinbase.com/wallet", "mobile": { "native": "cbwallet://", "universal": "https://go.cb-w.com" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/hnfanknocfeofbddgcijnmhnfnkdnaad", "ios": "https://apps.apple.com/app/coinbase-wallet/id1278383455", "android": "https://play.google.com/store/apps/details?id=org.toshi" }, "chains": ["eip155", "solana"] },
-    { "id": "rainbow", "name": "Rainbow", "rdns": "me.rainbow", "color": "#001e59", "homepage": "https://rainbow.me", "mobile": { "native": "rainbow://", "universal": "https://rnbwapp.com" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/opfgelmcmbiajamepnmloijbpoleiama", "ios": "https://apps.apple.com/app/rainbow-ethereum-wallet/id1457119021", "android": "https://play.google.com/store/apps/details?id=me.rainbow" }, "chains": ["eip155"] },
-    { "id": "rabby", "name": "Rabby", "rdns": "io.rabby", "color": "#7084ff", "homepage": "https://rabby.io", "mobile": { "native": "rabby://" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/acmacodkjbdgmoleebolmdjonilkdbch" }, "chains": ["eip155"] },
-    { "id": "phantom", "name": "Phantom", "rdns": "app.phantom", "color": "#ab9ff2", "homepage": "https://phantom.app", "downloads": { "chrome": "https://chromewebstore.google.com/detail/bfnaelmomeimhlpmgjnjophhpkkoljpa", "ios": "https://apps.apple.com/app/phantom-solana-wallet/id1598432977", "android": "https://play.google.com/store/apps/details?id=app.phantom" }, "chains": ["eip155", "solana"] },
-    { "id": "okx", "name": "OKX Wallet", "rdns": "com.okex.wallet", "color": "#000000", "homepage": "https://www.okx.com/web3", "mobile": { "native": "okex://main/" }, "downloads": { "chrome": "https://chromewebstore.google.com/detail/mcohilncbfahbmgdjkbpemcciiolgcge" }, "chains": ["eip155", "solana"] },
-    { "id": "zerion", "name": "Zerion", "rdns": "io.zerion.wallet", "color": "#2962ef", "homepage": "https://zerion.io", "mobile": { "native": "zerion://", "universal": "https://wallet.zerion.io" }, "chains": ["eip155", "solana"] },
-    { "id": "uniswap", "name": "Uniswap Wallet", "rdns": "org.uniswap.app", "color": "#ff007a", "homepage": "https://wallet.uniswap.org", "mobile": { "native": "uniswap://", "universal": "https://uniswap.org/app" }, "chains": ["eip155"] },
-    { "id": "ledger", "name": "Ledger Live", "color": "#000000", "homepage": "https://www.ledger.com/ledger-live", "mobile": { "native": "ledgerlive://" }, "chains": ["eip155"] },
-    { "id": "argent", "name": "Argent", "color": "#ff875b", "homepage": "https://www.argent.xyz", "mobile": { "native": "argent://app/", "universal": "https://www.argent.xyz/app" }, "chains": ["eip155"] },
-    { "id": "bitget", "name": "Bitget Wallet", "rdns": "com.bitget.web3", "color": "#00f0ff", "homepage": "https://web3.bitget.com", "mobile": { "native": "bitkeep://", "universal": "https://bkcode.vip" }, "chains": ["eip155", "solana"] },
-    { "id": "binance", "name": "Binance Wallet", "rdns": "com.binance.wallet", "color": "#f0b90b", "homepage": "https://www.binance.com/web3wallet", "mobile": { "native": "bnc://app.binance.com/cedefi/", "universal": "https://app.binance.com/cedefi" }, "chains": ["eip155"] },
-    { "id": "exodus", "name": "Exodus", "rdns": "com.exodus.web3-wallet", "color": "#1f2033", "homepage": "https://www.exodus.com", "mobile": { "native": "exodus://", "universal": "https://exodus.com/m" }, "chains": ["eip155", "solana"] },
-    { "id": "imtoken", "name": "imToken", "rdns": "im.token", "color": "#11c4d1", "homepage": "https://token.im", "mobile": { "native": "imtokenv2://" }, "chains": ["eip155"] },
-    { "id": "tokenpocket", "name": "TokenPocket", "rdns": "pro.tokenpocket", "color": "#2980fe", "homepage": "https://www.tokenpocket.pro", "mobile": { "native": "tpoutside://" }, "chains": ["eip155", "solana"] },
-    { "id": "oneinch", "name": "1inch Wallet", "color": "#0e131d", "homepage": "https://1inch.io/wallet", "mobile": { "native": "oneinch://", "universal": "https://wallet.1inch.io" }, "chains": ["eip155"] },
-    { "id": "brave", "name": "Brave Wallet", "rdns": "com.brave.wallet", "color": "#fb542b", "homepage": "https://brave.com/wallet", "chains": ["eip155", "solana"] },
-    { "id": "frame", "name": "Frame", "rdns": "sh.frame", "color": "#1f1f1f", "homepage": "https://frame.sh", "chains": ["eip155"] },
-    { "id": "safe", "name": "Safe", "color": "#12ff80", "homepage": "https://safe.global", "chains": ["eip155"] }
+    {
+      "id": "metamask",
+      "name": "MetaMask",
+      "rdns": "io.metamask",
+      "color": "#f6851b",
+      "homepage": "https://metamask.io",
+      "mobile": {
+        "native": "metamask://",
+        "universal": "https://metamask.app.link"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/nkbihfbeogaeaoehlefnkodbefgpgknn",
+        "ios": "https://apps.apple.com/app/metamask/id1438144202",
+        "android": "https://play.google.com/store/apps/details?id=io.metamask"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96",
+      "imageId": "eebe4a7f-7166-402f-92e0-1f64ca2aa800"
+    },
+    {
+      "id": "trust",
+      "name": "Trust Wallet",
+      "rdns": "com.trustwallet.app",
+      "color": "#0500ff",
+      "homepage": "https://trustwallet.com",
+      "mobile": {
+        "native": "trust://",
+        "universal": "https://link.trustwallet.com"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/egjidjbpglichdcondbcbdnbeeppgdph",
+        "ios": "https://apps.apple.com/app/trust-crypto-bitcoin-wallet/id1288339409",
+        "android": "https://play.google.com/store/apps/details?id=com.wallet.crypto.trustapp"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "4622a2b2d6af1c9844944291e5e7351a6aa24cd7b23099efac1b2fd875da31a0",
+      "imageId": "7677b54f-3486-46e2-4e37-bf8747814f00"
+    },
+    {
+      "id": "coinbase",
+      "name": "Coinbase Wallet",
+      "rdns": "com.coinbase.wallet",
+      "color": "#0052ff",
+      "homepage": "https://www.coinbase.com/wallet",
+      "mobile": {
+        "native": "cbwallet://",
+        "universal": "https://go.cb-w.com"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/hnfanknocfeofbddgcijnmhnfnkdnaad",
+        "ios": "https://apps.apple.com/app/coinbase-wallet/id1278383455",
+        "android": "https://play.google.com/store/apps/details?id=org.toshi"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "fd20dc426fb37566d803205b19bbc1d4096b248ac04548e3cfb6b3a38bd033aa",
+      "imageId": "04c88bf0-f115-4686-8c29-90a3d018a400"
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow",
+      "rdns": "me.rainbow",
+      "color": "#001e59",
+      "homepage": "https://rainbow.me",
+      "mobile": {
+        "native": "rainbow://",
+        "universal": "https://rnbwapp.com"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/opfgelmcmbiajamepnmloijbpoleiama",
+        "ios": "https://apps.apple.com/app/rainbow-ethereum-wallet/id1457119021",
+        "android": "https://play.google.com/store/apps/details?id=me.rainbow"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "1ae92b26df02f0abca6304df07debccd18262fdf5fe82daa81593582dac9a369",
+      "imageId": "7a33d7f1-3d12-4b5c-f3ee-5cd83cb1b500"
+    },
+    {
+      "id": "rabby",
+      "name": "Rabby",
+      "rdns": "io.rabby",
+      "color": "#7084ff",
+      "homepage": "https://rabby.io",
+      "mobile": {
+        "native": "rabby://"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/acmacodkjbdgmoleebolmdjonilkdbch"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "18388be9ac2d02726dbac9777c96efaac06d744b2f6d580fccdd4127a6d01fd1",
+      "imageId": "255e6ba2-8dfd-43ad-e88e-57cbb98f6800"
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "rdns": "app.phantom",
+      "color": "#ab9ff2",
+      "homepage": "https://phantom.app",
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/bfnaelmomeimhlpmgjnjophhpkkoljpa",
+        "ios": "https://apps.apple.com/app/phantom-solana-wallet/id1598432977",
+        "android": "https://play.google.com/store/apps/details?id=app.phantom"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "a797aa35c0fadbfc1a53e7f675162ed5226968b44a19ee3d24385c64d1d3c393",
+      "imageId": "b6ec7b81-bb4f-427d-e290-7631e6e50d00"
+    },
+    {
+      "id": "okx",
+      "name": "OKX Wallet",
+      "rdns": "com.okex.wallet",
+      "color": "#000000",
+      "homepage": "https://www.okx.com/web3",
+      "mobile": {
+        "native": "okex://main/"
+      },
+      "downloads": {
+        "chrome": "https://chromewebstore.google.com/detail/mcohilncbfahbmgdjkbpemcciiolgcge"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "971e689d0a5be527bac79629b4ee9b925e82208e5168b733496a09c0faed0709",
+      "imageId": "45f2f08e-fc0c-4d62-3e63-404e72170500"
+    },
+    {
+      "id": "zerion",
+      "name": "Zerion",
+      "rdns": "io.zerion.wallet",
+      "color": "#2962ef",
+      "homepage": "https://zerion.io",
+      "mobile": {
+        "native": "zerion://",
+        "universal": "https://wallet.zerion.io"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "ecc4036f814562b41a5268adc86270fba1365471402006302e70169465b7ac18",
+      "imageId": "73f6f52f-7862-49e7-bb85-ba93ab72cc00"
+    },
+    {
+      "id": "uniswap",
+      "name": "Uniswap Wallet",
+      "rdns": "org.uniswap.app",
+      "color": "#ff007a",
+      "homepage": "https://wallet.uniswap.org",
+      "mobile": {
+        "native": "uniswap://",
+        "universal": "https://uniswap.org/app"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "c03dfee351b6fcc421b4494ea33b9d4b92a984f87aa76d1663bb28705e95034a",
+      "imageId": "bff9cf1f-df19-42ce-f62a-87f04df13c00"
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger Live",
+      "color": "#000000",
+      "homepage": "https://www.ledger.com/ledger-live",
+      "mobile": {
+        "native": "ledgerlive://"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "19177a98252e07ddfc9af2083ba8e07ef627cb6103467ffebb3f8f4205fd7927",
+      "imageId": "a7f416de-aa03-4c5e-3280-ab49269aef00"
+    },
+    {
+      "id": "argent",
+      "name": "Argent",
+      "color": "#ff875b",
+      "homepage": "https://www.argent.xyz",
+      "mobile": {
+        "native": "argent://app/",
+        "universal": "https://www.argent.xyz/app"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "bc949c5d968ae81310268bf9193f9c9fb7bb4e1283e1284af8f2bd4992535fd6",
+      "imageId": "215158d2-614b-49c9-410f-77aa661c3900"
+    },
+    {
+      "id": "bitget",
+      "name": "Bitget Wallet",
+      "rdns": "com.bitget.web3",
+      "color": "#00f0ff",
+      "homepage": "https://web3.bitget.com",
+      "mobile": {
+        "native": "bitkeep://",
+        "universal": "https://bkcode.vip"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "38f5d18bd8522c244bdd70cb4a68e0e718865155811c043f052fb9f1c51de662",
+      "imageId": "2b569b7f-e6c6-4faa-8e5a-ecd4dec8cf00"
+    },
+    {
+      "id": "binance",
+      "name": "Binance Wallet",
+      "rdns": "com.binance.wallet",
+      "color": "#f0b90b",
+      "homepage": "https://www.binance.com/web3wallet",
+      "mobile": {
+        "native": "bnc://app.binance.com/cedefi/",
+        "universal": "https://app.binance.com/cedefi"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "8a0ee50d1f22f6651afcae7eb4253e52a3310b90af5daef78a8c4929a9bb99d4",
+      "imageId": "ebac7b39-688c-41e3-7912-a4fefba74600"
+    },
+    {
+      "id": "exodus",
+      "name": "Exodus",
+      "rdns": "com.exodus.web3-wallet",
+      "color": "#1f2033",
+      "homepage": "https://www.exodus.com",
+      "mobile": {
+        "native": "exodus://",
+        "universal": "https://exodus.com/m"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "e9ff15be73584489ca4a66f64d32c4537711797e30b6660dbcb71ea72a42b1f4",
+      "imageId": "4c16cad4-cac9-4643-6726-c696efaf5200"
+    },
+    {
+      "id": "imtoken",
+      "name": "imToken",
+      "rdns": "im.token",
+      "color": "#11c4d1",
+      "homepage": "https://token.im",
+      "mobile": {
+        "native": "imtokenv2://"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "ef333840daf915aafdc4a004525502d6d49d77bd9c65e0642dbaefb3c2893bef",
+      "imageId": "c84b4d9d-9525-4bb5-b373-934b46eafc00"
+    },
+    {
+      "id": "tokenpocket",
+      "name": "TokenPocket",
+      "rdns": "pro.tokenpocket",
+      "color": "#2980fe",
+      "homepage": "https://www.tokenpocket.pro",
+      "mobile": {
+        "native": "tpoutside://"
+      },
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "20459438007b75f4f4acb98bf29aa3b800550309646d375da5fd4aac6c2a2c66",
+      "imageId": "cfe00608-cb9e-45e3-0d08-5ffc7f5ad200"
+    },
+    {
+      "id": "oneinch",
+      "name": "1inch Wallet",
+      "color": "#0e131d",
+      "homepage": "https://1inch.io/wallet",
+      "mobile": {
+        "native": "oneinch://",
+        "universal": "https://wallet.1inch.io"
+      },
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "c286eebc742a537cd1d6818363e9dc53b21759a1e8e5d9b263d0c03ec7703576",
+      "imageId": "3e60118c-b9a9-43df-7975-33ebc8014400"
+    },
+    {
+      "id": "brave",
+      "name": "Brave Wallet",
+      "rdns": "com.brave.wallet",
+      "color": "#fb542b",
+      "homepage": "https://brave.com/wallet",
+      "chains": [
+        "eip155",
+        "solana"
+      ],
+      "explorerId": "163d2cf19babf05eb8962e9748f9ebe613ed52ebf9c8107c9a0f104bfcf161b3",
+      "imageId": "8cecad66-73e3-46ee-f45f-01503c032f00"
+    },
+    {
+      "id": "frame",
+      "name": "Frame",
+      "rdns": "sh.frame",
+      "color": "#1f1f1f",
+      "homepage": "https://frame.sh",
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "a9751f17a3292f2d1493927f0555603d69e9a3fcbcdf5626f01b49afa21ced91",
+      "imageId": "29b4f569-c1e8-4144-132e-629bf5290f00"
+    },
+    {
+      "id": "safe",
+      "name": "Safe",
+      "color": "#12ff80",
+      "homepage": "https://safe.global",
+      "chains": [
+        "eip155"
+      ],
+      "explorerId": "225affb176778569276e484e1b92637ad061b01e13a048b35a9d280c3b58970f",
+      "imageId": "3cdfc77d-fcb6-4a17-239c-5785fe847b00"
+    }
   ]
 }

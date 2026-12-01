@@ -14,6 +14,10 @@ export interface WalletEntry {
   desktop?: { native?: string; universal?: string }
   downloads?: { chrome?: string; firefox?: string; ios?: string; android?: string }
   chains?: string[]
+  /** WalletConnect Cloud explorer listing id (public). */
+  explorerId?: string
+  /** WalletConnect explorer image id — the logo is loaded remotely (see `walletImageUrl`), never bundled. */
+  imageId?: string
 }
 
 export interface Registry {
@@ -62,3 +66,16 @@ export const findWallet = (idOrRdns: string, list: readonly WalletEntry[] = wall
 
 export const walletsForChain = (namespace: string, list: readonly WalletEntry[] = wallets) =>
   list.filter((w) => !w.chains || w.chains.includes(namespace))
+
+export const EXPLORER_API = 'https://explorer-api.walletconnect.com'
+
+/**
+ * Official wallet logo URL, served by the WalletConnect explorer CDN. Logos are trademarks of their owners
+ * and are hot-linked rather than redistributed with this package. Needs a WalletConnect/Reown projectId.
+ * Explicit `icon` (data URI / https) on an entry takes precedence.
+ */
+export function walletImageUrl(w: Pick<WalletEntry, 'icon' | 'imageId'>, opts: { projectId?: string; size?: 'sm' | 'md' | 'lg'; explorerUrl?: string } = {}): string | undefined {
+  if (w.icon) return w.icon
+  if (!w.imageId || !opts.projectId) return undefined
+  return `${opts.explorerUrl ?? EXPLORER_API}/v3/logo/${opts.size ?? 'md'}/${encodeURIComponent(w.imageId)}?projectId=${encodeURIComponent(opts.projectId)}`
+}

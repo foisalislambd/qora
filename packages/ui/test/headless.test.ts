@@ -19,6 +19,10 @@ describe('headless controller', () => {
     expect(opts[1]!.id).toBe('rainbow') // featured next
     expect(opts.at(-1)!.id).toBe('walletConnect')
     expect(opts.some((o) => o.id === 'metamask' && o.kind === 'walletConnect')).toBe(true)
+    expect(opts.find((o) => o.id === 'metamask')!.icon).toBeUndefined() // no projectId → monogram
+    const withImgs = createController(config, { walletImages: { projectId: 'demo' } }).getWalletOptions()
+    expect(withImgs.find((o) => o.id === 'metamask')!.icon).toMatch(/^https:\/\/explorer-api\.walletconnect\.com\/v3\/logo\/md\/.+\?projectId=demo$/)
+    expect(createController(config, { walletImages: false }).getWalletOptions().find((o) => o.id === 'rainbow')!.icon).toBeUndefined()
 
     const uris: (string | undefined)[] = []
     ctl.subscribe((s) => uris.push(s.uri))
