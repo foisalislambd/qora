@@ -39,13 +39,20 @@ pnpm check          # all of the above
 
 ## Releases
 
-1. Add a changeset with each user-facing change: `pnpm changeset`.
-2. On every push to `main`, the **Release** workflow (`.github/workflows/release.yml`, changesets/action) opens or updates a *Version Packages* PR.
-3. Merging that PR publishes the new versions:
-   - to **npm** via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, `id-token: write`) with provenance. There is no `NPM_TOKEN` secret;
-   - then to **GitHub Packages** as `@foisalislambd/*` (`.github/workflows/publish-github-packages.yml`, which can also be run by hand or on a GitHub release).
+Versioning is done locally with changesets; publishing is done by GitHub Actions when a GitHub release is published.
 
-Publishing to npm is switched on by the repository variable `NPM_TRUSTED_PUBLISHING=true`. Each package needs a trusted publisher on npmjs.com (provider GitHub Actions, owner `foisalislambd`, repository `qora`, workflow `release.yml`):
+1. With each user-facing change, add a changeset: `pnpm changeset`.
+2. When you want to release: `pnpm changeset version` (bumps versions, writes `packages/*/CHANGELOG.md`), then `pnpm install`, commit and push to `main`.
+3. Create a GitHub release for the new version, e.g. `gh release create v0.2.0 --generate-notes` (or *Releases → Draft a new release* on GitHub).
+
+Publishing the release runs `.github/workflows/release.yml`, which builds, tests and then:
+
+- publishes every `@qora/*` package to **npm** with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) and provenance. There is no `NPM_TOKEN`;
+- publishes the same builds to **GitHub Packages** as `@foisalislambd/*` with `GITHUB_TOKEN`.
+
+Versions that are already on a registry are skipped, so re-running the workflow (*Actions → Release → Run workflow*) is safe if something failed.
+
+One-time setup (already done for the current packages): each package needs a trusted publisher on npmjs.com bound to the workflow file `release.yml`. Do not rename that file.
 
 ```bash
 for p in core utils walletconnect connectors smart-account ui react vue svelte solana registry relay; do
@@ -53,7 +60,9 @@ for p in core utils walletconnect connectors smart-account ui react vue svelte s
 done
 ```
 
-`node scripts/publish.mjs` does the actual publishing (pack with pnpm so `workspace:*` becomes real versions, publish the tarball with npm, skip versions already on the registry). `--dry-run` shows what would be published.
+A new package must be published once by hand (`npm publish --access public` from its folder after `pnpm build`) and then get the same `npm trust` command before CI can publish it.
+
+`node scripts/publish.mjs --dry-run` shows what would be published.
 
 ## Commit style
 

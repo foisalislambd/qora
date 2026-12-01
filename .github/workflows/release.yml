@@ -1,54 +1,50 @@
-# Release pipeline (changesets).
-#  - Pending changesets on main → opens/updates a "Version Packages" PR.
-#  - Merging that PR (no pending changesets, unpublished versions) → publishes to npm with
-#    npm Trusted Publishing (OIDC, `id-token: write`) and provenance. There is NO NPM_TOKEN.
-#    Then the same versions are published to GitHub Packages.
+# Publishes a release. Trigger: publishing a GitHub release (e.g. tag v0.2.0).
+# Versioning is done locally with changesets before the release is created (see CONTRIBUTING.md).
 #
-# Publishing only happens when the repository variable NPM_TRUSTED_PUBLISHING is "true".
-# Set it after a trusted publisher (GitHub Actions, foisalislambd/qora, workflow "release.yml")
-# has been added to every package on npmjs.com. See CONTRIBUTING.md → Releases.
+# 1. npm: all @qora/* packages via npm Trusted Publishing (OIDC, id-token: write) with provenance.
+#    No NPM_TOKEN. The trusted publisher on npmjs.com is bound to this file name: release.yml.
+# 2. GitHub Packages: the same builds as @foisalislambd/* with GITHUB_TOKEN.
+# Versions already on a registry are skipped, so re-running (workflow_dispatch) is safe.
 name: Release
 on:
-  push:
-    branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  npm:
     runs-on: ubuntu-latest
-    outputs:
-      published: ${{ steps.changesets.outputs.published }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          # Node 24 ships npm 11, which supports trusted publishing (needs npm >= 11.5.1).
           node-version: 24
           cache: pnpm
-      - run: npm install -g npm@latest && npm --version
+      # Trusted publishing needs npm >= 11.5.1.
+      - name: Ensure npm >= 11.5.1
+        run: |
+          npm install -g npm@latest
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error('npm '+process.argv[1]+' is too old'); process.exit(1) }" "$(npm --version)"
+          npm --version
       - run: pnpm install --frozen-lockfile
-      - id: changesets
-        uses: changesets/action@v2
-        with:
-          version-script: pnpm version-packages
-          publish-script: ${{ vars.NPM_TRUSTED_PUBLISHING == 'true' && 'pnpm release' || '' }}
-          commit-message: 'chore: version packages'
-          pr-title: 'chore: version packages'
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm build
+      - run: pnpm test
+      - name: Publish to npm (trusted publishing + provenance)
+        run: node scripts/publish.mjs --provenance
 
   github-packages:
-    needs: release
-    if: needs.release.outputs.published == 'true'
+    needs: npm
     permissions:
       contents: read
       packages: write

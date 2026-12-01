@@ -3,10 +3,9 @@
 # "@foisalislambd/*" in the packed tarballs (package.json, dist, README). Source is unchanged.
 # Versions that already exist on GitHub Packages are skipped, so re-running is safe.
 name: Publish to GitHub Packages
+# Normally called by release.yml after the npm publish; it has no release trigger of its own.
 on:
   workflow_dispatch:
-  release:
-    types: [published]
   workflow_call:
 
 permissions:
