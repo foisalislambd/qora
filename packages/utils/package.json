@@ -54,7 +54,7 @@
     "typecheck": "tsc --noEmit -p ../../tsconfig.json"
   },
   "dependencies": {
-    "@noble/hashes": "^2.0.1",
+    "@noble/hashes": "^2.5.0",
     "@noble/curves": "^2.0.1"
   },
   "publishConfig": {
