@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@noble/hashes": "^2.0.1",
-    "@noble/curves": "^2.0.1"
+    "@noble/curves": "^2.5.1"
   },
   "publishConfig": {
     "access": "public",
